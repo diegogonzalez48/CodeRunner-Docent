@@ -26,8 +26,10 @@ sudo cp -r "$LAB/jobe" /var/www/html/jobe
 sudo systemctl restart apache2
 systemctl show apache2 -p ProtectHome -p MemoryDenyWriteExecute
 cat /etc/systemd/system/apache2.service.d/jobe-sandbox.conf || true
-apt-cache policy powershell | head -n 8
-(cd /var/www/html/jobe && python3 testsubmit.py python3 c 2>&1 | tail -n 4)
+apt-cache policy powershell-lts | head -n 4
+sudo apt-get install -y -q powershell-lts >/dev/null || true
+ls -l /usr/bin/pwsh* || true
+sudo sh -c 'cd /var/www/html/jobe && python3 testsubmit.py python3 c 2>&1 | grep passed'
 
 echo "== Moodle $ETIQUETA"
 baixa moodle/moodle "$ETIQUETA" "$LAB/moodle"
