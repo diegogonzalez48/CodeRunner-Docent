@@ -11,6 +11,7 @@ if isinstance(PROVES, dict):
 if not isinstance(PARAMS, dict):
     PARAMS = {}
 
+# --8<-- [start:proteccio]
 # El programa que corregeix porta les proves ocultes a dins. Abans d'executar res de l'alumne, s'esborra
 # el fitxer (i la còpia compilada que en fa Jobe) i es tanca la porta de /proc perquè no es pugui llegir.
 shutil.rmtree("__pycache__", ignore_errors=True)
@@ -19,6 +20,7 @@ try:
 except OSError:
     pass
 ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 0
+# --8<-- [end:proteccio]
 
 
 def acaba(fraccio, **camps):

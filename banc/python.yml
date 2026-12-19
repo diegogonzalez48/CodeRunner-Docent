@@ -19,6 +19,7 @@ preguntes:
       - {codi: "def doble(n):\n    print(n * 2)", motiu: "imprimeix en lloc de retornar"}
       - {codi: "def doble(n):\n    return 8", motiu: "copia el resultat de l'exemple"}
 
+  # --8<-- [start:port]
   - nom: Port vàlid
     etiquetes: [condicions, xarxes]
     enunciat: |
@@ -35,6 +36,7 @@ preguntes:
     dolentes:
       - {codi: "def port_valid(port):\n    return 1 < port < 65535", motiu: "es deixa els extrems"}
 
+  # --8<-- [end:port]
   - nom: Programa que llegeix del teclat
     etiquetes: [entrada, programa]
     enunciat: |

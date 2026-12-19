@@ -30,6 +30,8 @@ jobs:
       - run: python3 eines/construeix.py
       - run: proves/laboratori.sh ${{ matrix.moodle }}
       - run: |
+          docker exec moodle sh -c 'cd /var/www/moodledata/lang/ca && grep -hE "string\[.(getcategoryfromfile|questionbanks?|questionbank_plural|previewquestion|createnewquestion|validateonsave|answerpreload|regrade|dryrun|regradealldryrun|httpsecurity|prototypecontrols|is_prototype|prototypetype|useroverrides|overrides|addarandomquestion|randomquestion|feedback_quiz|supportscripts|fileheader|globalextra|grade|answerprompt|answer|overloadoncheck|sandboxerror|modulename_plural|newpage|advancedcustomisation|overtimehandling.*|makecommentoroverridemark|commentormark|facility|prototype|gradereport|grades|generalfeedback|browsersecurity|requirepassword|requiresubnet|attemptsallowed|aiquestion|isprototype|iscustomised|questionpreload|unauthorised|serveroverload|error_.*|sandboxerror|overload|precheck_.*|showdifferences)...=" moodle.php question.php quiz.php qtype_coderunner.php qbank_*.php mod_qbank.php qbank.php quiz_overview.php quiz_statistics.php admin.php 2>/dev/null' || true
+      - run: |
           V=$(echo ${{ matrix.moodle }} | tr -d .)
           git config user.name "Diego González"; git config user.email "diegogonzalez48@users.noreply.github.com"
           git checkout -q --orphan "captures-$V"; git rm -rfq .; cp -r /tmp/captures/* .; git add "$V"; git commit -qm "Captures $V"; git push -qf origin "captures-$V"

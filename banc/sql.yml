@@ -58,6 +58,7 @@ preguntes:
     dolentes:
       - {codi: "SELECT e.nom, count(*) FROM empleats e JOIN tiquets t ON t.empleat_id = e.id GROUP BY e.id, e.nom HAVING count(*) > 2;", motiu: "es deixa els que en tenen dos"}
 
+  # --8<-- [start:sou]
   - nom: El sou més alt
     etiquetes: [subconsultes]
     enunciat: |
@@ -67,6 +68,8 @@ preguntes:
     dolentes:
       - {codi: "SELECT nom FROM empleats ORDER BY sou DESC LIMIT 1;", motiu: "si hi ha empat, només en surt un"}
 
+  # --8<-- [end:sou]
+  # --8<-- [start:tancar]
   - nom: Tancar tiquets antics
     etiquetes: [update]
     enunciat: |
@@ -79,6 +82,7 @@ preguntes:
       - {codi: "UPDATE tiquets SET estat = 'tancat', tancat_el = '2026-12-19 14:00:00' WHERE prioritat <= 2;", motiu: "canvia la data dels que ja eren tancats"}
       - {codi: "UPDATE tiquets SET estat = 'tancat';", motiu: "sense WHERE"}
 
+  # --8<-- [end:tancar]
   - nom: Esborrar els accessos d'una xarxa
     etiquetes: [delete]
     enunciat: |

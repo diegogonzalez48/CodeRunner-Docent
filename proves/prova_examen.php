@@ -47,6 +47,17 @@ $mira('escrita i desada, sense prémer mai Check', $fes('BA01', [[$bona, '']]), 
 $mira('bona amb Check, després l\'espatlla i no torna a comprovar', $fes('BA01', [[$bona, 'submit'], [$dolenta, '']]), 10);
 $mira('botó Check amagat: es corregeix en entregar', $fes('BA01', [[$bona, '']], ['hidecheck' => 1]), 10);
 $mira('botó Check amagat i resposta dolenta', $fes('BA01', [[$dolenta, '']], ['hidecheck' => 1]), 0);
+$abans = get_config('qtype_coderunner', 'jobe_host');
+set_config('jobe_host', 'localhost:1', 'qtype_coderunner');
+$caigut = function ($q) use ($abans, $bona) {
+    static $n = 0;
+    if ($n++ > 0) {
+        set_config('jobe_host', $abans, 'qtype_coderunner');
+    }
+    return $bona($q) . str_repeat(' ', $n);
+};
+$mira('Jobe caigut en el primer intent i bo en el segon, amb «25»', $fes('BA01', [[$caigut, 'submit'], [$caigut, 'submit']], ['penaltyregime' => '25']), 10);
+set_config('jobe_host', $abans, 'qtype_coderunner');
 $mira('nota parcial: 4 punts de 10', $fes('PY06', [[fn() => "def problemes(c):\n    return ['curta'] if len(c) < 12 else []", 'submit']]), 4);
 
 // Preguntes diferents per a cada alumne: la mateixa persona sempre veu la mateixa variant.

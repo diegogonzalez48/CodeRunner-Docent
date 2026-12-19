@@ -85,7 +85,7 @@ def plantilla(tipus):
     comu = (ARREL / "tipus" / "comu.py").read_text(encoding="utf-8")
     codi = (ARREL / "tipus" / f"{tipus}.py").read_text(encoding="utf-8")
     assert "#@@COMU@@" in codi
-    return codi.replace("#@@COMU@@", comu)
+    return "\n".join(x for x in codi.replace("#@@COMU@@", comu).split("\n") if "--8<--" not in x)
 
 
 def fes_tipus(arrel):
@@ -148,6 +148,21 @@ def fes_banc(cami, arrel, llavor):
     return quiz(parts), proves_mestre
 
 
+def fes_cataleg(carpeta):
+    linies = ["# A · Catàleg del banc", "", "Aquesta pàgina es genera sola a partir de les preguntes.", ""]
+    for cami in (carpeta / f"{n}.yml" for n in ("python", "bash", "sql", "powershell")):
+        banc = yaml.safe_load(cami.read_text(encoding="utf-8"))
+        linies += [f"## {banc['categoria']}", "", f"Tipus `{banc['tipus']}` · [descarrega]"
+                   f"(../descarregues/2-{cami.stem}.xml){{ download }} · [codi]"
+                   f"(https://github.com/diegogonzalez48/CodeRunner-Docent/blob/main/banc/{cami.name})", "",
+                   "| Codi | Pregunta | Temes | Respostes equivocades que ha de suspendre |", "| --- | --- | --- | --- |"]
+        for i, p in enumerate(banc["preguntes"], 1):
+            linies.append(f"| {banc['prefix']}{i:02} | {p['nom']} | {', '.join(p.get('etiquetes', []))} | "
+                          f"{'; '.join(d['motiu'] for d in p['dolentes'])} |")
+        linies.append("")
+    (ARREL / "docs" / "annexos" / "cataleg.md").write_text("\n".join(linies), encoding="utf-8")
+
+
 def oculta(llavor):
     dades = subprocess.run([sys.executable, str(DADES / "genera.py"), str(llavor)], check=True, capture_output=True).stdout
     return (DADES / "esquema.sql").read_bytes() + b"\n" + dades
@@ -171,6 +186,8 @@ def main():
         (o.desti / f"2-{cami.stem}.xml").write_text(xml, encoding="utf-8")
         tot += proves
         print(f"{cami.stem}: {len(proves)} preguntes")
+    if o.banc.resolve() == (ARREL / "banc").resolve():
+        fes_cataleg(o.banc)
     atacs = yaml.safe_load((ARREL / "proves" / "atacs.yml").read_text(encoding="utf-8"))
     (ARREL / "proves" / ".dolentes.json").write_text(json.dumps({"preguntes": tot, "atacs": atacs}, ensure_ascii=False, indent=1),
                                                      encoding="utf-8")

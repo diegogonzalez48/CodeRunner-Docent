@@ -81,6 +81,7 @@ preguntes:
     dolentes:
       - {codi: "awk '{s += $1} END {print s + 0}'", motiu: "resultat bo, però sense el bucle que es demana"}
 
+  # --8<-- [start:espais]
   - nom: Fitxers amb espais al nom
     etiquetes: [bucles, fitxers, cometes]
     enunciat: |
@@ -99,6 +100,7 @@ preguntes:
     dolentes:
       - {codi: "for f in $(ls *.conf); do mv $f $f.bak; done", motiu: "falla amb espais i quan no n'hi ha cap"}
 
+  # --8<-- [end:espais]
   - nom: Funció que valida una IPv4
     etiquetes: [funcions, validar, xarxes]
     enunciat: |
