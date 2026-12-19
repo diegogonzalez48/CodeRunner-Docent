@@ -16,13 +16,17 @@ mkdir -p "$LAB"
 baixa() { git init -q "$3"; git -C "$3" fetch -q --depth 1 "https://github.com/$1" "$2"; git -C "$3" checkout -q FETCH_HEAD; }
 
 echo "== Jobe, instal·lat com al servidor del centre"
-sudo apt-get update -q
+sudo apt-get update -qq
 sudo apt-get install -y -q apache2 php libapache2-mod-php php-cli php-mbstring php-intl acl sudo build-essential python3 sqlite3 >/dev/null
+sudo systemctl restart apache2
 baixa trampgeek/jobe "$JOBE" "$LAB/jobe"
 sudo rm -rf /var/www/html/jobe
 sudo cp -r "$LAB/jobe" /var/www/html/jobe
 (cd /var/www/html/jobe && sudo ./install)
 sudo systemctl restart apache2
+systemctl show apache2 -p ProtectHome -p MemoryDenyWriteExecute
+cat /etc/systemd/system/apache2.service.d/jobe-sandbox.conf || true
+apt-cache policy powershell | head -n 8
 (cd /var/www/html/jobe && python3 testsubmit.py python3 c 2>&1 | tail -n 4)
 
 echo "== Moodle $ETIQUETA"
