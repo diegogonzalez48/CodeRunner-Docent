@@ -1,8 +1,7 @@
+# Només a mà (Actions → Captures del web). Les captures es baixen i es copien a docs/assets/captures/.
 name: Captures del web
 
 on:
-  push:
-    branches: [proves]
   workflow_dispatch:
 
 permissions: {}
@@ -12,10 +11,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 40
     permissions:
-      contents: write # desar les captures a la branca «captures»
+      contents: read
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         moodle: ["4.5", "5.3"]
     env:
@@ -25,13 +23,13 @@ jobs:
       CAPTURES: /tmp/captures
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: pip install --break-system-packages --require-hashes --no-deps -r requirements.txt
       - run: pip install --break-system-packages playwright && python3 -m playwright install chromium
       - run: python3 eines/construeix.py
       - run: proves/laboratori.sh ${{ matrix.moodle }}
-      - run: |
-          docker exec moodle sh -c 'cd /var/www/moodledata/lang/ca && grep -hE "string\[.(getcategoryfromfile|questionbanks?|questionbank_plural|previewquestion|createnewquestion|validateonsave|answerpreload|regrade|dryrun|regradealldryrun|httpsecurity|prototypecontrols|is_prototype|prototypetype|useroverrides|overrides|addarandomquestion|randomquestion|feedback_quiz|supportscripts|fileheader|globalextra|grade|answerprompt|answer|overloadoncheck|sandboxerror|modulename_plural|newpage|advancedcustomisation|overtimehandling.*|makecommentoroverridemark|commentormark|facility|prototype|gradereport|grades|generalfeedback|browsersecurity|requirepassword|requiresubnet|attemptsallowed|aiquestion|isprototype|iscustomised|questionpreload|unauthorised|serveroverload|error_.*|sandboxerror|overload|precheck_.*|showdifferences)...=" moodle.php question.php quiz.php qtype_coderunner.php qbank_*.php mod_qbank.php qbank.php quiz_overview.php quiz_statistics.php admin.php 2>/dev/null' || true
-      - run: |
-          V=$(echo ${{ matrix.moodle }} | tr -d .)
-          git config user.name "Diego González"; git config user.email "diegogonzalez48@users.noreply.github.com"
-          git checkout -q --orphan "captures-$V"; git rm -rfq .; cp -r /tmp/captures/* .; git add "$V"; git commit -qm "Captures $V"; git push -qf origin "captures-$V"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures-${{ matrix.moodle }}
+          path: /tmp/captures

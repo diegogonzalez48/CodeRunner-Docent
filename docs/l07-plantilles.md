@@ -60,7 +60,7 @@ print(json.dumps({"fraction": nota, "got": f"Has escrit {len(linies)} línies"})
 
 Personalitzar una pregunta en fa una còpia que ja no s'actualitza. Si la vols fer servir més d'un cop, fes-ne un **tipus**:
 
-1. *Personalització avançada → És un prototip? → Sí (definit per l'usuari)*.
+1. A la personalització avançada, *Prototipatge → Fes servir com a prototipus*: sí.
 2. Posa-li un nom de tipus, per exemple `bash_docent`, i anomena la pregunta `PROTOTYPE_bash_docent`.
 3. Guarda'l en una categoria a part.
 

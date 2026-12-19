@@ -2,7 +2,7 @@ name: Prova les preguntes
 
 on:
   push:
-    branches: [main, proves]
+    branches: [main]
   pull_request:
   schedule:
     - cron: "41 5 1 * *"

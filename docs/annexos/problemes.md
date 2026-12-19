@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | *Broken question (missing or duplicate prototype…)* | El tipus no hi és, hi és dues vegades o, al Moodle 5 acabat d'instal·lar, encara no ha passat el `cron` | Importa'l, esborra el repetit o espera uns minuts |
 | *Jobe server request failed … 500 … tempnam()* | Ubuntu 26.04 i Jobe sense l'arranjament | `sudo ./install` i `sudo systemctl restart apache2` ([L13](../l13-servidor.md#ubuntu-2604-i-apache)) |
-| Servidor ocupat (*overload*) | Més feines de les que hi caben | Esperar i tornar-hi. Si es repeteix, [L13](../l13-servidor.md#quant-aguanta) |
+| *El servidor Jobe està sobrecarregat* | Més feines de les que hi caben | Esperar i tornar-hi. Si es repeteix, [L13](../l13-servidor.md#quant-aguanta) |
 | No es pot connectar amb el servidor | Jobe apagat, IP equivocada, tallafocs, o Moodle que no vol connectar-se a una IP interna | Vegeu a sota |
-| *Unauthorised*, o un error 403 | La clau d'accés del Moodle no és la del Jobe | Posa la mateixa als dos costats, o buida-la si no en fas servir |
+| *S'ha denegat l'accés al servidor de la zona de proves* | La clau d'accés del Moodle no és la del Jobe | Posa la mateixa als dos costats, o buida-la si no en fas servir |
 | «Aquest servidor no té PowerShell» | Falta `pwsh` | [L8](../l08-bash-powershell.md#posar-powershell-al-jobe) |
-| *Time limit exceeded* | Bucle infinit, o massa proves | Revisa el codi; redueix proves |
+| *S'ha excedit el límit de temps d'execució* | Bucle infinit, o massa proves | Revisa el codi; redueix proves |
 
 ## El Moodle no arriba al Jobe
 

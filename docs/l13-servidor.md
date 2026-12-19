@@ -65,7 +65,7 @@ La còpia de seguretat que importa és **la del Moodle**, i una exportació en X
 ## Actualitzar CodeRunner
 
 És un connector del Moodle, i l'actualitza l'administrador. Al Moodle 5, els tipus de fàbrica els instal·la el `cron` uns minuts després. Fins que no ha passat,
-totes les preguntes diuen que falta el prototip: no és cap error.
+totes les preguntes diuen que falta el prototipus: no és cap error.
 
 ## Comprova què has après
 

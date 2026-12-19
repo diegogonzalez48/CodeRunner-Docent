@@ -8,7 +8,7 @@
 | Passa això | Què faig |
 | --- | --- |
 | Un alumne diu que la seva resposta és bona i surt vermella | Mira la taula amb ell: sol ser un espai, una majúscula o `print` en lloc de `return` |
-| Surt un error de **servidor ocupat** | Que esperi mig minut i torni a prémer. No resta punts |
+| Surt **El servidor Jobe està sobrecarregat** | Que esperi mig minut i torni a prémer. No resta punts |
 | A **ningú** no li funciona «Comprova» | Que escriguin i desin. Arregla Jobe i, si cal, requalifica després |
 | L'enunciat té un error | Digues-ho en veu alta a tothom i apunta l'hora |
 | Es penja un ordinador | Que entri des d'un altre: la resposta desada hi és |
@@ -16,16 +16,16 @@
 !!! danger "🔒 No canviïs una pregunta en ple examen"
     Sobretot si té dades a l'atzar. En canviar els paràmetres, les dades dels que ja han començat poden ser unes altres.
 
-## Arreglar i requalificar
+## Arreglar i tornar a qualificar
 
 1. Corregeix la pregunta al banc i comprova la teva solució.
-2. Al qüestionari, *Resultats → Qualificacions*, fes primer una **requalificació de prova**. T'ensenya què canviaria, sense canviar-ho.
+2. Al qüestionari, *Resultats → Qualificacions*, fes servir **Torna a qualificar**, primer en mode de prova. T'ensenya què canviaria, sense canviar-ho.
 3. Si té sentit, requalifica.
 
 Requalificar torna a executar el codi de tothom a Jobe. Fes-ho fora de l'horari de classe.
 
 !!! tip "Una regla justa"
-    Si l'error era teu, que ningú no baixi de nota en requalificar. Es pot posar a mà amb *Fes un comentari o sobreescriu la nota*.
+    Si l'error era teu, que ningú no baixi de nota en requalificar. Es pot posar a mà amb *Fes un comentari o torna a puntuar*.
 
 ## Revisar els zeros
 

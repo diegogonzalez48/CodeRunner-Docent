@@ -64,5 +64,5 @@ https://EL-TEU-MOODLE/question/type/coderunner/bulktestindex.php
 
 ## Comprova què has après
 
-??? question "He importat `2-bash.xml` i les preguntes diuen que falta el prototip. Què ha passat?"
+??? question "He importat `2-bash.xml` i les preguntes diuen que falta el prototipus. Què ha passat?"
     No hi ha el tipus `bash_docent`. Importa `1-tipus-propis.xml` al mateix curs.

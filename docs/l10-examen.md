@@ -43,8 +43,8 @@ Dins de la configuració del qüestionari:
 | Qualificació | Intents permesos | 1 |
 | Format | Pàgina nova | Cada pregunta |
 | Comportament | Com es comporten les preguntes | Mode adaptatiu. CodeRunner el fa servir sempre, triïs el que triïs |
-| Restriccions | Contrasenya | Una, que dones a l'aula |
-| | Adreça de xarxa | La de l'aula |
+| Restriccions | Demana una contrasenya | Una, que dones a l'aula |
+| | Restringeix a certes adreces IP | Les de l'aula |
 
 ### Opcions de revisió
 
@@ -61,7 +61,7 @@ Aquí és on més gent s'equivoca. Per defecte, **hi ha marcada «Resposta corre
 
 !!! warning "«Imposa'n la visualització» passa per damunt d'això"
     A cada pregunta de CodeRunner hi ha un camp **Retroacció**. Si diu *Imposa'n la visualització*, la taula es veu sempre. Per a un examen, posa-hi
-    **Segons el qüestionari**. Al format de text és `mostra: 0`.
+    **Definida pel qüestionari**. Al format de text és `mostra: 0`.
 
 ## Evitar còpies
 
