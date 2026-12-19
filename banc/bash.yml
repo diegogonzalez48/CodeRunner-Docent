@@ -1,0 +1,206 @@
+categoria: Bash
+prefix: BA
+tipus: bash_docent
+precheck: buit
+preguntes:
+  - nom: Saluda
+    etiquetes: [arguments, inicial]
+    enunciat: |
+      Escriu un script que escrigui `Hola, NOM!`, on `NOM` és el **primer argument**. El nom pot tenir espais.
+    inici: |
+      #!/usr/bin/env bash
+    solucio: |
+      #!/usr/bin/env bash
+      echo "Hola, $1!"
+    proves:
+      - {codi: "bash resposta.sh Anna", esperat: "Hola, Anna!", visible: exemple}
+      - {codi: "bash resposta.sh 'Joan  Serra'", esperat: "Hola, Joan  Serra!", visible: oculta}
+    dolentes:
+      - {codi: "echo Hola, $1!", motiu: "sense cometes es perd l'espai doble"}
+
+  - nom: Comprovar els arguments
+    etiquetes: [arguments, codis-de-sortida]
+    enunciat: |
+      L'script rep **un** argument, un nom de fitxer:
+
+      - Si no n'hi ha exactament un, escriu `Ús: resposta.sh FITXER` per la **sortida d'errors** i acaba amb codi **2**.
+      - Si el fitxer no existeix, acaba amb codi **1**, sense escriure res.
+      - Si existeix, escriu `OK` i acaba amb codi **0**.
+    solucio: |
+      if [[ $# -ne 1 ]]; then
+          echo "Ús: resposta.sh FITXER" >&2
+          exit 2
+      fi
+      [[ -f $1 ]] || exit 1
+      echo OK
+    proves:
+      - {codi: "bash resposta.sh dades.txt; echo \"codi $?\"", extra: "touch dades.txt", esperat: "OK\ncodi 0", visible: exemple}
+      - {codi: "bash resposta.sh 2>&1 >/dev/null; echo \"codi $?\"", esperat: "Ús: resposta.sh FITXER\ncodi 2"}
+      - {codi: "bash resposta.sh no-hi-es; echo \"codi $?\"", esperat: "codi 1"}
+      - {codi: "bash resposta.sh a b 2>/dev/null; echo \"codi $?\"", esperat: "codi 2", visible: oculta}
+      - {codi: "bash resposta.sh 'dos mots'; echo \"codi $?\"", extra: "touch 'dos mots'", esperat: "OK\ncodi 0", visible: oculta}
+    dolentes:
+      - {codi: "if [ -z \"$1\" ]; then echo 'Ús: resposta.sh FITXER'; exit 2; fi\n[ -f \"$1\" ] && echo OK || exit 1", motiu: "l'avís surt per la sortida normal"}
+
+  - nom: Comptar línies d'un registre
+    etiquetes: [grep, registres, ordre]
+    enunciat: |
+      Escriu l'ordre que digui **quantes línies** de `auth.log` contenen `Failed password`. Només ha de sortir el nombre.
+    files_resposta: 4
+    solucio: |
+      grep -c 'Failed password' auth.log
+    proves:
+      - extra: |-
+          printf '%s\n' 'sshd: Failed password for root' 'sshd: Accepted password for anna' 'sshd: Failed password for admin' > auth.log
+        esperat: "2"
+        visible: exemple
+      - {extra: "printf 'Failed password Failed password\\nres\\n' > auth.log", esperat: "1", visible: oculta}
+      - {extra: "touch auth.log", esperat: "0", visible: oculta}
+    dolentes:
+      - {codi: "echo 2", motiu: "escriu el resultat de l'exemple"}
+      - {codi: "grep -o 'Failed password' auth.log | wc -l", motiu: "compta aparicions i no línies"}
+
+  - nom: Sumar el que arriba per l'entrada
+    etiquetes: [bucles, entrada]
+    enunciat: |
+      L'script llegeix nombres enters, un per línia, i escriu la **suma**. Les línies buides s'han d'ignorar.
+      Aquí es demana un bucle `while read`.
+    parametres:
+      requereix: {"while\\s+(IFS=\\S*\\s+)?read": "L'enunciat demana un bucle «while read»."}
+    solucio: |
+      suma=0
+      while read -r n; do
+          [[ -n $n ]] && suma=$((suma + n))
+      done
+      echo "$suma"
+    proves:
+      - {codi: "bash resposta.sh", entrada: "3\n4\n5\n", esperat: "12", visible: exemple}
+      - {codi: "bash resposta.sh", entrada: "10\n\n-4\n", esperat: "6", visible: oculta}
+      - {codi: "bash resposta.sh", entrada: "", esperat: "0", visible: oculta}
+    dolentes:
+      - {codi: "awk '{s += $1} END {print s + 0}'", motiu: "resultat bo, però sense el bucle que es demana"}
+
+  - nom: Fitxers amb espais al nom
+    etiquetes: [bucles, fitxers, cometes]
+    enunciat: |
+      Afegeix `.bak` al nom de **tots** els fitxers `.conf` de la carpeta: `web.conf` passa a dir-se `web.conf.bak`.
+      Si no n'hi ha cap, l'script no ha de donar cap error ni crear res.
+    solucio: |
+      for f in *.conf; do
+          [[ -e $f ]] || continue
+          mv -- "$f" "$f.bak"
+      done
+    proves:
+      - {codi: "bash resposta.sh 2>&1; ls -1", extra: "touch web.conf dns.conf nota.txt", esperat: "dns.conf.bak\nnota.txt\nresposta.sh\nweb.conf.bak", visible: exemple}
+      - {codi: "bash resposta.sh 2>&1; ls -1", extra: "touch 'el meu web.conf'", esperat: "el meu web.conf.bak\nresposta.sh", visible: oculta}
+      - {codi: "bash resposta.sh 2>&1; ls -1", esperat: "resposta.sh", visible: oculta}
+      - {codi: "bash resposta.sh 2>&1; ls -1", extra: "touch -- -n.conf", esperat: "-n.conf.bak\nresposta.sh", visible: oculta}
+    dolentes:
+      - {codi: "for f in $(ls *.conf); do mv $f $f.bak; done", motiu: "falla amb espais i quan no n'hi ha cap"}
+
+  - nom: Funció que valida una IPv4
+    etiquetes: [funcions, validar, xarxes]
+    enunciat: |
+      Escriu una **funció** `es_ipv4` que rebi un text i torni codi 0 si és una IPv4 correcta, i un altre codi si no ho és.
+      No ha d'escriure res.
+    solucio: |
+      es_ipv4() {
+          local n
+          [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+          for n in "${BASH_REMATCH[@]:1}"; do
+              (( 10#$n <= 255 )) || return 1
+          done
+      }
+    proves:
+      - {codi: "source ./resposta.sh; es_ipv4 192.168.1.10 && echo sí || echo no", esperat: "sí", visible: exemple}
+      - {codi: "source ./resposta.sh; es_ipv4 192.168.1 && echo sí || echo no", esperat: "no", visible: exemple}
+      - {codi: "source ./resposta.sh; es_ipv4 10.0.0.256 && echo sí || echo no", esperat: "no", visible: oculta}
+      - {codi: "source ./resposta.sh; es_ipv4 '1.1.1.1; rm -rf /' && echo sí || echo no", esperat: "no", visible: oculta}
+      - {codi: "source ./resposta.sh; es_ipv4 08.8.8.8 && echo sí || echo no", esperat: "sí", visible: oculta}
+    dolentes:
+      - {codi: "es_ipv4() { [[ $1 =~ [0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+ ]]; }", motiu: "no tanca l'expressió ni mira el 255"}
+
+  - nom: Les IP que més fallen
+    etiquetes: [tuberies, registres, nota-parcial]
+    parcial: true
+    enunciat: |
+      A `auth.log`, cada intent fallit és una línia com aquesta:
+
+      ```text
+      Dec 18 23:10:01 srv sshd[812]: Failed password for root from 203.0.113.50 port 40122 ssh2
+      ```
+
+      Escriu les **tres** IP amb més intents fallits, de més a menys, en el format `NOMBRE IP`. Si hi ha empat, per ordre
+      alfabètic d'IP.
+    solucio: |
+      grep 'Failed password' auth.log | sed -E 's/.* from ([^ ]+) port .*/\1/' | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3 | awk '{print $1, $2}'
+    proves:
+      - extra: |-
+          l() { echo "Dec 18 23:10:01 srv sshd[1]: Failed password for root from $1 port 4 ssh2"; }
+          { l 203.0.113.50; l 203.0.113.50; l 198.51.100.7; echo "Accepted password for anna from 192.168.1.4 port 9 ssh2"; } > auth.log
+        esperat: "2 203.0.113.50\n1 198.51.100.7"
+        visible: exemple
+        punts: 4
+      - extra: |-
+          l() { echo "Dec 18 23:10:01 srv sshd[1]: Failed password for invalid user admin from $1 port 4 ssh2"; }
+          { l 192.0.2.1; for i in {1..10}; do l 192.0.2.9; done; l 192.0.2.5; l 192.0.2.5; l 192.0.2.3; l 192.0.2.3; } > auth.log
+        esperat: "10 192.0.2.9\n2 192.0.2.3\n2 192.0.2.5"
+        visible: oculta
+        punts: 6
+    dolentes:
+      - {codi: "grep 'Failed password' auth.log | awk '{print $11}' | sort | uniq -c | sort -r | awk '{print $1, $2}' | head -3", nota: 0.4, motiu: "amb «invalid user» la columna és una altra"}
+
+  - nom: Permisos perillosos
+    etiquetes: [find, permisos, seguretat]
+    enunciat: |
+      Escriu l'ordre que llisti els **fitxers** (no les carpetes) de `web/` on **qualsevol usuari pot escriure**, ordenats
+      alfabèticament.
+    files_resposta: 4
+    solucio: |
+      find web -type f -perm -o+w | sort
+    proves:
+      - {extra: "umask 022; mkdir web; touch web/index.html web/config.php; chmod 666 web/config.php", esperat: "web/config.php", visible: exemple}
+      - {extra: "umask 022; mkdir -p web/pujades; chmod 777 web/pujades; touch web/pujades/a web/b; chmod 602 web/b; chmod 777 web/pujades/a", esperat: "web/b\nweb/pujades/a", visible: oculta}
+    dolentes:
+      - {codi: "find web -perm 666 | sort", motiu: "només troba un permís exacte"}
+
+  - nom: Còpia comprovada
+    etiquetes: [fitxers, seguretat, codis-de-sortida]
+    enunciat: |
+      `resposta.sh ORIGEN DESTI` copia el fitxer i **comprova** amb `sha256sum` que la còpia és idèntica.
+
+      - Si tot va bé, escriu `Còpia correcta`.
+      - Si `DESTI` ja existeix, **no el toca**, escriu `Ja existeix` i acaba amb codi 1.
+    solucio: |
+      if [[ -e $2 ]]; then
+          echo "Ja existeix"
+          exit 1
+      fi
+      cp -- "$1" "$2" || exit 2
+      a=$(sha256sum < "$1")
+      b=$(sha256sum < "$2")
+      [[ $a == "$b" ]] || exit 3
+      echo "Còpia correcta"
+    proves:
+      - {codi: "bash resposta.sh a.txt b.txt; cat b.txt", extra: "echo hola > a.txt", esperat: "Còpia correcta\nhola", visible: exemple}
+      - {codi: "bash resposta.sh a.txt b.txt; echo \"codi $?\"; cat b.txt", extra: "echo nou > a.txt; echo vell > b.txt", esperat: "Ja existeix\ncodi 1\nvell"}
+      - {codi: "bash resposta.sh 'a 1.txt' 'b 1.txt'; cat 'b 1.txt'", extra: "echo espai > 'a 1.txt'", esperat: "Còpia correcta\nespai", visible: oculta}
+    dolentes:
+      - {codi: "cp \"$1\" \"$2\" && echo 'Còpia correcta'", motiu: "trepitja el destí"}
+
+  - nom: Ports en ús (diferent per a cada alumne)
+    etiquetes: [aleatòria, awk, xarxes]
+    aleatoria: |
+      {{- set_random_seed(STUDENT.id) -}}
+      { "port": {{ random([22, 80, 443, 3306, 5432]) }} }
+    enunciat: |
+      El fitxer `ports.txt` té línies amb `PORT PROGRAMA`. Escriu el **nom del programa** que fa servir el port **{{ port }}**.
+      Vigila que no surti el port {{ port }}0.
+    files_resposta: 4
+    solucio: |
+      awk '$1 == {{ port }} {print $2}' ports.txt
+    proves:
+      - {extra: "printf '%s\\n' '{{ port }} servei-a' '53 dns' > ports.txt", esperat: "servei-a", visible: exemple}
+      - {extra: "printf '%s\\n' '{{ port }}0 parany' '53 dns{{ port }}' '{{ port }} bo' > ports.txt", esperat: "bo", visible: oculta}
+    dolentes:
+      - {codi: "grep {{ port }} ports.txt | cut -d' ' -f2", motiu: "també troba el port acabat en 0"}

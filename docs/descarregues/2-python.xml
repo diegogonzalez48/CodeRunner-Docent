@@ -1,0 +1,877 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/CodeRunner-Docent/Python</text></category>
+    <info format="html"><text></text></info>
+  </question>
+  <question type="coderunner">
+    <name><text>PY01 · Doble</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu una funció <code>doble(n)</code> que <strong>retorni</strong> el doble de <code>n</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[def doble(n):
+    return n * 2]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(doble(4))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>8</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(doble(0))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>0</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(doble(-3))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>-6</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(doble('ab'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>abab</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>funcions</text></tag><tag><text>inicial</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY02 · Port vàlid</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu <code>port_valid(port)</code>, que retorni <code>True</code> si <code>port</code> és un enter entre 1 i 65535, i <code>False</code> en qualsevol altre cas.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[def port_valid(port):
+    return isinstance(port, int) and 1 <= port <= 65535]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(port_valid(443))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(port_valid(70000))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(port_valid(1), port_valid(65535))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True True</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(port_valid(0), port_valid(65536))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False False</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(port_valid('22'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>condicions</text></tag><tag><text>xarxes</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY03 · Programa que llegeix del teclat</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu un <strong>programa</strong> que llegeixi un usuari i un domini, en dues línies, i escrigui l'adreça de correu en minúscules.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[usuari = input()
+domini = input()
+print(f"{usuari}@{domini}".lower())]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text><![CDATA[Anna.Puig
+empresa.lab]]></text></stdin>
+        <expected><text>anna.puig@empresa.lab</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text><![CDATA[JOAN
+EMPRESA.LAB]]></text></stdin>
+        <expected><text>joan@empresa.lab</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text><![CDATA[root
+localhost]]></text></stdin>
+        <expected><text>root@localhost</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>entrada</text></tag><tag><text>programa</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY04 · Comptar errors d'un registre</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>compta_errors(linies)</code> rep una llista de línies d'un registre i <strong>retorna</strong> quantes contenen la paraula <code>ERROR</code>,
+escrita amb majúscules o minúscules.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[def compta_errors(linies):
+    return sum("error" in linia.lower() for linia in linies)]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(compta_errors(['10:01 ERROR disc ple', '10:02 INFO ok', '10:03 error de xarxa']))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>2</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(compta_errors([]))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>0</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(compta_errors(['ERROR ERROR', 'Error']))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>2</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>bucles</text></tag><tag><text>textos</text></tag><tag><text>registres</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY05 · Adreça privada</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>es_interna(ip)</code> rep un text i retorna <code>True</code> si és una IPv4 de les xarxes <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> o <code>192.168.0.0/16</code>.
+Si el text no és cap adreça, retorna <code>False</code>, sense donar cap error. Pots fer servir el mòdul <code>ipaddress</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[import ipaddress
+
+XARXES = [ipaddress.ip_network(x) for x in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+def es_interna(ip):
+    try:
+        adreca = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(adreca in xarxa for xarxa in XARXES)]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(es_interna('192.168.1.10'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(es_interna('203.0.113.50'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(es_interna('172.20.0.1'), es_interna('172.32.0.1'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True False</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(es_interna('10.0.0.999'), es_interna('hola'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False False</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>xarxes</text></tag><tag><text>biblioteques</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY06 · Contrasenya forta (nota parcial)</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>problemes(contrasenya)</code> retorna una <strong>llista</strong> amb els problemes que té, en aquest ordre:</p>
+<ol>
+<li><code>curta</code>, si té menys de 12 caràcters.</li>
+<li><code>comuna</code>, si és a la llista <code>COMUNES</code>, sense mirar majúscules.</li>
+<li><code>espais</code>, si comença o acaba amb un espai.</li>
+</ol>
+<p>Si no en té cap, retorna una llista buida. Aquesta pregunta té <strong>nota parcial</strong>: cada prova suma.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>0</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload><![CDATA[COMUNES = {"password", "123456789012", "contrasenya1", "administrador"}
+
+def problemes(contrasenya):
+    resultat = []
+    # Escriu aquí el teu codi
+    return resultat
+]]></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[COMUNES = {"password", "123456789012", "contrasenya1", "administrador"}
+
+def problemes(contrasenya):
+    resultat = []
+    if len(contrasenya) < 12:
+        resultat.append("curta")
+    if contrasenya.lower() in COMUNES:
+        resultat.append("comuna")
+    if contrasenya != contrasenya.strip(" "):
+        resultat.append("espais")
+    return resultat]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="2.0000000">
+        <testcode><text>print(problemes('gat'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>['curta']</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="2.0000000">
+        <testcode><text>print(problemes('Administrador'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>['comuna']</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="2.0000000">
+        <testcode><text>print(problemes(' cavall-verd-pluja'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>['espais']</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="2.0000000">
+        <testcode><text>print(problemes('PASSWORD'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>['curta', 'comuna']</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="2.0000000">
+        <testcode><text>print(problemes('cavall-verd-pluja'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>[]</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>condicions</text></tag><tag><text>seguretat</text></tag><tag><text>nota-parcial</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY07 · Arregla el codi</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Aquesta funció hauria de retornar els ports oberts <strong>sense repetits i ordenats</strong>, però té dos errors. Arregla-la.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload><![CDATA[def ports_oberts(resultats):
+    """resultats: llista de parelles (port, estat)"""
+    oberts = []
+    for port, estat in resultats:
+        if estat == "open":
+            oberts.append(port)
+        return sorted(oberts)
+]]></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[def ports_oberts(resultats):
+    """resultats: llista de parelles (port, estat)"""
+    oberts = set()
+    for port, estat in resultats:
+        if estat == "open":
+            oberts.add(port)
+    return sorted(oberts)]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(ports_oberts([(443, 'open'), (22, 'open'), (25, 'closed')]))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>[22, 443]</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(ports_oberts([(80, 'open'), (80, 'open')]))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>[80]</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(ports_oberts([]))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>[]</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>depurar</text></tag><tag><text>bucles</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY08 · Omple els forats</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Completa els tres forats perquè la funció compti les línies del fitxer que <strong>no</strong> són buides.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>8</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra><![CDATA[def linies_plenes(nom):
+    total = 0
+    with {[6-10]}(nom, encoding="utf-8") as f:
+        for linia in {[4-12]}:
+            if linia.{[8-14]}:
+                total += 1
+    return total
+]]></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template><![CDATA[import json, re
+forats = json.loads("""{{ STUDENT_ANSWER | e('py') }}""")
+codi = """{{ QUESTION.globalextra | e('py') }}"""
+for text in forats:
+    codi = re.sub(r"\{\[[^\]]*\]\}", lambda m: text, codi, count=1)
+with open("dades.txt", "w", encoding="utf-8") as f:
+    f.write("""{{ TEST.extra | e('py') }}""")
+exec(codi)
+{{ TEST.testcode }}
+]]></template>
+    <iscombinatortemplate>0</iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>["open", "f", "strip()"]</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin>ace_gapfiller</uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(linies_plenes('dades.txt'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>2</text></expected>
+        <extra><text><![CDATA[un
+
+dos
+]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(linies_plenes('dades.txt'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>1</text></expected>
+        <extra><text><![CDATA[   
+	
+un
+]]></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>forats</text></tag><tag><text>fitxers</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY09 · Xifratge de Cèsar (diferent per a cada alumne)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu <code>xifra(text)</code>, que avanci cada lletra de la <code>a</code> a la <code>z</code> <strong>{{ salt }} posicions</strong>; després de la <code>z</code> torna a la <code>a</code>.
+La resta de caràcters no canvien. Només hi haurà minúscules.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[def xifra(text):
+    resultat = ""
+    for c in text:
+        if "a" <= c <= "z":
+            c = chr((ord(c) - ord("a") + {{ salt }}) % 26 + ord("a"))
+        resultat += c
+    return resultat]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams><![CDATA[{{- set_random_seed(STUDENT.id) -}}
+{ "salt": {{ 3 + random(9) }} }]]></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>twig</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>1</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(xifra('abc'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>{% for i in 0..2 %}{{ 'abcdefghijklmnopqrstuvwxyz' | slice(salt + i, 1) }}{% endfor %}</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(xifra('z 9!'))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>{{ 'abcdefghijklmnopqrstuvwxyz' | slice(salt - 1, 1) }} 9!</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>aleatòria</text></tag><tag><text>xifratge</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PY10 · Intents fallits per IP (fitxer adjunt)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>El fitxer <code>auth.log</code> és a la carpeta on s'executa el teu codi. Escriu <code>fallits(nom)</code>, que retorni un <strong>diccionari</strong> amb el
+nombre de línies <code>Failed password</code> de cada IP. Cada línia és així:</p>
+<pre><code class="language-text">Dec 18 23:10:01 srv sshd[812]: Failed password for root from 203.0.113.50 port 40122 ssh2
+</code></pre>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>python3</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>2</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[import re
+
+def fallits(nom):
+    total = {}
+    with open(nom, encoding="utf-8") as f:
+        for linia in f:
+            m = re.search(r"Failed password .* from (\S+) port", linia)
+            if m:
+                total[m[1]] = total.get(m[1], 0) + 1
+    return total]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>print(sorted(fallits('auth.log').items()))</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>[('198.51.100.7', 1), ('203.0.113.50', 4)]</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[with open('altre.log', 'w') as f:
+    f.write('Dec 19 08:00:00 srv sshd[1]: Failed password for invalid user from from 192.0.2.9 port 5 ssh2\n')
+print(fallits('altre.log'))]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>{'192.0.2.9': 1}</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <file name="auth.log" path="/" encoding="base64">RGVjIDE4IDA4OjAzOjQyIHNydiBzc2hkWzcwMV06IEFjY2VwdGVkIHBhc3N3b3JkIGZvciBhbm5hLnB1aWcgZnJvbSAxOTIuMTY4LjE1MC4yMSBwb3J0IDUxMDAwIHNzaDIKRGVjIDE4IDIzOjEwOjAxIHNydiBzc2hkWzgxMl06IEZhaWxlZCBwYXNzd29yZCBmb3Igcm9vdCBmcm9tIDIwMy4wLjExMy41MCBwb3J0IDQwMTIyIHNzaDIKRGVjIDE4IDIzOjEwOjA0IHNydiBzc2hkWzgxMl06IEZhaWxlZCBwYXNzd29yZCBmb3IgaW52YWxpZCB1c2VyIGFkbWluIGZyb20gMjAzLjAuMTEzLjUwIHBvcnQgNDAxMjMgc3NoMgpEZWMgMTggMjM6MTA6MDcgc3J2IHNzaGRbODEyXTogRmFpbGVkIHBhc3N3b3JkIGZvciBpbnZhbGlkIHVzZXIgdGVzdCBmcm9tIDIwMy4wLjExMy41MCBwb3J0IDQwMTI0IHNzaDIKRGVjIDE4IDIzOjEwOjEyIHNydiBzc2hkWzgxMl06IEZhaWxlZCBwYXNzd29yZCBmb3Igam9hbi5zZXJyYSBmcm9tIDIwMy4wLjExMy41MCBwb3J0IDQwMTI1IHNzaDIKRGVjIDE4IDIzOjEwOjI2IHNydiBzc2hkWzgxMl06IEFjY2VwdGVkIHBhc3N3b3JkIGZvciBqb2FuLnNlcnJhIGZyb20gMjAzLjAuMTEzLjUwIHBvcnQgNDAxMjYgc3NoMgpEZWMgMTkgMDc6NTU6MDAgc3J2IHNzaGRbOTkwXTogRmFpbGVkIHBhc3N3b3JkIGZvciBjbGFyYS5mb250IGZyb20gMTk4LjUxLjEwMC43IHBvcnQgNjAwMDEgc3NoMgpEZWMgMTkgMDc6NTU6MzAgc3J2IHNzaGRbOTkwXTogQWNjZXB0ZWQgcGFzc3dvcmQgZm9yIGNsYXJhLmZvbnQgZnJvbSAxOTguNTEuMTAwLjcgcG9ydCA2MDAwMiBzc2gyCg==</file>
+    </testcases>
+    <tags><tag><text>fitxers</text></tag><tag><text>diccionaris</text></tag><tag><text>registres</text></tag></tags>
+  </question>
+</quiz>

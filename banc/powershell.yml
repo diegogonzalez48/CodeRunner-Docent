@@ -1,0 +1,178 @@
+categoria: PowerShell
+prefix: PS
+tipus: powershell_docent
+precheck: buit
+preguntes:
+  - nom: Funció amb paràmetre
+    etiquetes: [funcions, inicial]
+    enunciat: |
+      Escriu una funció `Get-Salutacio` amb un paràmetre `-Nom` que torni `Hola, NOM!`.
+    solucio: |
+      function Get-Salutacio {
+          param([string]$Nom)
+          "Hola, $Nom!"
+      }
+    proves:
+      - {codi: ". ./resposta.ps1; Get-Salutacio -Nom 'Anna'", esperat: "Hola, Anna!", visible: exemple}
+      - {codi: ". ./resposta.ps1; (Get-Salutacio -Nom 'Joan Serra').Length", esperat: "17", visible: oculta}
+    dolentes:
+      - {codi: "function Get-Salutacio { param([string]$Nom) Write-Host \"Hola, $Nom!\" }", motiu: "escriu a la pantalla, però no torna res"}
+
+  - nom: Validar un paràmetre
+    etiquetes: [funcions, validar, xarxes]
+    enunciat: |
+      Escriu `Test-Port` amb un paràmetre obligatori `-Port` que **només accepti** enters d'1 a 65535, amb un atribut de
+      validació. La funció torna el text `Port N correcte`.
+    parametres:
+      requereix: {"\\[Validate": "L'enunciat demana un atribut de validació, com [ValidateRange()]."}
+    solucio: |
+      function Test-Port {
+          param(
+              [Parameter(Mandatory)]
+              [ValidateRange(1, 65535)]
+              [int]$Port
+          )
+          "Port $Port correcte"
+      }
+    proves:
+      - {codi: ". ./resposta.ps1; Test-Port -Port 443", esperat: "Port 443 correcte", visible: exemple}
+      - {codi: ". ./resposta.ps1; try { Test-Port -Port 70000 } catch { 'rebutjat' }", esperat: "rebutjat"}
+      - {codi: ". ./resposta.ps1; try { Test-Port -Port 0 } catch { 'rebutjat' }; Test-Port -Port 65535", esperat: "rebutjat\nPort 65535 correcte", visible: oculta}
+    dolentes:
+      - {codi: "function Test-Port { param([ValidateRange(1, 1024)][int]$Port) \"Port $Port correcte\" }", motiu: "el límit no és el que es demana"}
+
+  - nom: Filtrar objectes
+    etiquetes: [objectes, canalització]
+    enunciat: |
+      La funció `Get-Aturat` rep serveis **per la canalització** i torna el `Nom` dels que tenen `Estat` igual a `Aturat`,
+      ordenats alfabèticament.
+    inici: |
+      function Get-Aturat {
+          param([Parameter(ValueFromPipeline)]$Servei)
+
+      }
+    solucio: |
+      function Get-Aturat {
+          param([Parameter(ValueFromPipeline)]$Servei)
+          begin { $noms = [System.Collections.Generic.List[string]]::new() }
+          process { if ($Servei.Estat -eq 'Aturat') { $noms.Add($Servei.Nom) } }
+          end { $noms | Sort-Object }
+      }
+    proves:
+      - codi: |-
+          . ./resposta.ps1
+          [pscustomobject]@{Nom='web';Estat='Aturat'}, [pscustomobject]@{Nom='dns';Estat='Actiu'}, [pscustomobject]@{Nom='correu';Estat='Aturat'} | Get-Aturat
+        esperat: "correu\nweb"
+        visible: exemple
+      - codi: |-
+          . ./resposta.ps1
+          @([pscustomobject]@{Nom='dns';Estat='Actiu'} | Get-Aturat).Count
+        esperat: "0"
+        visible: oculta
+    dolentes:
+      - {codi: "function Get-Aturat { param([Parameter(ValueFromPipeline)]$Servei) if ($Servei.Estat -eq 'Aturat') { $Servei.Nom } }", motiu: "sense process només veu l'últim"}
+
+  - nom: Llegir un CSV
+    etiquetes: [fitxers, csv]
+    enunciat: |
+      `usuaris.csv` té les columnes `Usuari`, `Departament` i `Actiu` (`si` o `no`). Escriu quants usuaris **actius** hi ha a
+      cada departament, ordenat pel nom del departament, en el format `Departament: N`.
+    solucio: |
+      Import-Csv ./usuaris.csv | Where-Object Actiu -eq 'si' | Group-Object Departament | Sort-Object Name |
+          ForEach-Object { "$($_.Name): $($_.Count)" }
+    proves:
+      - extra: |-
+          "Usuari,Departament,Actiu`nanna,Sistemes,si`njoan,Vendes,si`npere,Sistemes,no`nclara,Vendes,si" | Set-Content usuaris.csv
+        esperat: "Sistemes: 1\nVendes: 2"
+        visible: exemple
+      - extra: |-
+          "Actiu,Usuari,Departament`nsi,a,Zona`nsi,b,Alta`nsi,c,Zona" | Set-Content usuaris.csv
+        esperat: "Alta: 1\nZona: 2"
+        visible: oculta
+    dolentes:
+      - {codi: "Get-Content ./usuaris.csv | Select-Object -Skip 1 | ForEach-Object { ,($_ -split ',') } | Where-Object { $_[2] -eq 'si' } | Group-Object { $_[1] } | Sort-Object Name | ForEach-Object { \"$($_.Name): $($_.Count)\" }", motiu: "depèn de l'ordre de les columnes"}
+
+  - nom: Capturar un error
+    etiquetes: [errors]
+    enunciat: |
+      Escriu `Read-Config -Path RUTA`, que torni el contingut del fitxer. Si no existeix, ha de tornar el text
+      `No trobat: RUTA`, sense que surti cap error.
+    solucio: |
+      function Read-Config {
+          param([string]$Path)
+          try {
+              Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ForEach-Object TrimEnd
+          }
+          catch [System.Management.Automation.ItemNotFoundException] {
+              "No trobat: $Path"
+          }
+      }
+    proves:
+      - {codi: ". ./resposta.ps1; Read-Config -Path ./a.conf", extra: "'port=443' | Set-Content a.conf", esperat: "port=443", visible: exemple}
+      - {codi: ". ./resposta.ps1; Read-Config -Path ./no.conf", esperat: "No trobat: ./no.conf"}
+      - {codi: ". ./resposta.ps1; Read-Config -Path './[1].conf'", extra: "'ok' | Set-Content -LiteralPath '[1].conf'", esperat: "ok", visible: oculta}
+    dolentes:
+      - {codi: "function Read-Config { param($Path) try { Get-Content $Path } catch { \"No trobat: $Path\" } }", motiu: "sense -ErrorAction Stop el catch no s'activa"}
+
+  - nom: Errors per IP
+    etiquetes: [registres, expressions-regulars]
+    enunciat: |
+      De les línies de `auth.log` que contenen `Failed password`, escriu cada **IP** i **quantes** en té, de més a menys, en el
+      format `IP N`. La IP és la paraula que va entre `from` i `port`.
+    solucio: |
+      Select-String -Path ./auth.log -Pattern 'Failed password .* from (\S+) port' |
+          Group-Object { $_.Matches[0].Groups[1].Value } |
+          Sort-Object Count -Descending |
+          ForEach-Object { "$($_.Name) $($_.Count)" }
+    proves:
+      - extra: |-
+          @('sshd: Failed password for root from 203.0.113.50 port 1 ssh2', 'sshd: Failed password for admin from 203.0.113.50 port 2 ssh2',
+            'sshd: Accepted password for anna from 192.168.1.4 port 3 ssh2', 'sshd: Failed password for pere from 198.51.100.7 port 4 ssh2') | Set-Content auth.log
+        esperat: "203.0.113.50 2\n198.51.100.7 1"
+        visible: exemple
+      - extra: |-
+          'sshd: Failed password for invalid user test from 192.0.2.9 port 4 ssh2' | Set-Content auth.log
+        esperat: "192.0.2.9 1"
+        visible: oculta
+    dolentes:
+      - {codi: "Get-Content auth.log | Where-Object { $_ -match 'Failed' } | ForEach-Object { ($_ -split ' ')[6] } | Group-Object | Sort-Object Count -Descending | ForEach-Object { \"$($_.Name) $($_.Count)\" }", motiu: "la columna canvia amb «invalid user»"}
+
+  - nom: Comprovar l'empremta d'un fitxer
+    etiquetes: [fitxers, seguretat]
+    enunciat: |
+      `Test-Empremta -Path RUTA -Sha256 EMPREMTA` torna `$true` si l'empremta SHA-256 del fitxer és la donada, i `$false` si no.
+      Tant li fa si l'empremta està en majúscules o en minúscules.
+    solucio: |
+      function Test-Empremta {
+          param([string]$Path, [string]$Sha256)
+          (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $Sha256
+      }
+    proves:
+      - {codi: ". ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD'", extra: "Set-Content a.txt -Value 'abc' -NoNewline", esperat: "True", visible: exemple}
+      - {codi: ". ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'", extra: "Set-Content a.txt -Value 'abc' -NoNewline", esperat: "True", visible: oculta}
+      - {codi: ". ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'ba7816bf'", extra: "Set-Content a.txt -Value 'abc' -NoNewline", esperat: "False", visible: oculta}
+    dolentes:
+      - {codi: "function Test-Empremta { param($Path, $Sha256) (Get-FileHash $Path).Hash -ceq $Sha256 }", motiu: "distingeix majúscules"}
+
+  - nom: Processos grans (diferent per a cada alumne)
+    etiquetes: [aleatòria, objectes]
+    aleatoria: |
+      {{- set_random_seed(STUDENT.id) -}}
+      { "limit": {{ 100 * (2 + random(4)) }} }
+    enunciat: |
+      `processos.json` és una llista d'objectes amb `Nom` i `MemoriaMB`. Escriu el **nom** dels que fan servir **més de
+      {{ limit }} MB**, de més a menys memòria.
+    solucio: |
+      Get-Content ./processos.json -Raw | ConvertFrom-Json | Where-Object MemoriaMB -gt {{ limit }} |
+          Sort-Object MemoriaMB -Descending | ForEach-Object Nom
+    proves:
+      - extra: |-
+          '[{"Nom":"petit","MemoriaMB":50},{"Nom":"gran","MemoriaMB":900},{"Nom":"enorme","MemoriaMB":4000}]' | Set-Content processos.json
+        esperat: "enorme\ngran"
+        visible: exemple
+      - extra: |-
+          '[{"Nom":"just","MemoriaMB":{{ limit }}},{"Nom":"mes","MemoriaMB":{{ limit + 1 }}}]' | Set-Content processos.json
+        esperat: "mes"
+        visible: oculta
+    dolentes:
+      - {codi: "Get-Content ./processos.json -Raw | ConvertFrom-Json | Where-Object MemoriaMB -ge {{ limit }} | Sort-Object MemoriaMB -Descending | ForEach-Object Nom", motiu: "inclou el límit"}

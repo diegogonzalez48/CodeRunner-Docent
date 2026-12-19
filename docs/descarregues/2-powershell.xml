@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/CodeRunner-Docent/PowerShell</text></category>
+    <info format="html"><text></text></info>
+  </question>
+  <question type="coderunner">
+    <name><text>PS01 · Funció amb paràmetre</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu una funció <code>Get-Salutacio</code> amb un paràmetre <code>-Nom</code> que torni <code>Hola, NOM!</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[function Get-Salutacio {
+    param([string]$Nom)
+    "Hola, $Nom!"
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Get-Salutacio -Nom 'Anna'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>Hola, Anna!</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; (Get-Salutacio -Nom 'Joan Serra').Length</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>17</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>funcions</text></tag><tag><text>inicial</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS02 · Validar un paràmetre</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu <code>Test-Port</code> amb un paràmetre obligatori <code>-Port</code> que <strong>només accepti</strong> enters d'1 a 65535, amb un atribut de
+validació. La funció torna el text <code>Port N correcte</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[function Test-Port {
+    param(
+        [Parameter(Mandatory)]
+        [ValidateRange(1, 65535)]
+        [int]$Port
+    )
+    "Port $Port correcte"
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams>{"requereix": {"\\[Validate": "L'enunciat demana un atribut de validació, com [ValidateRange()]."}}</templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Test-Port -Port 443</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>Port 443 correcte</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; try { Test-Port -Port 70000 } catch { 'rebutjat' }</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>rebutjat</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; try { Test-Port -Port 0 } catch { 'rebutjat' }; Test-Port -Port 65535</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[rebutjat
+Port 65535 correcte]]></text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>funcions</text></tag><tag><text>validar</text></tag><tag><text>xarxes</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS03 · Filtrar objectes</text></name>
+    <questiontext format="html"><text><![CDATA[<p>La funció <code>Get-Aturat</code> rep serveis <strong>per la canalització</strong> i torna el <code>Nom</code> dels que tenen <code>Estat</code> igual a <code>Aturat</code>,
+ordenats alfabèticament.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload><![CDATA[function Get-Aturat {
+    param([Parameter(ValueFromPipeline)]$Servei)
+
+}
+]]></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[function Get-Aturat {
+    param([Parameter(ValueFromPipeline)]$Servei)
+    begin { $noms = [System.Collections.Generic.List[string]]::new() }
+    process { if ($Servei.Estat -eq 'Aturat') { $noms.Add($Servei.Nom) } }
+    end { $noms | Sort-Object }
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[. ./resposta.ps1
+[pscustomobject]@{Nom='web';Estat='Aturat'}, [pscustomobject]@{Nom='dns';Estat='Actiu'}, [pscustomobject]@{Nom='correu';Estat='Aturat'} | Get-Aturat]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[correu
+web]]></text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[. ./resposta.ps1
+@([pscustomobject]@{Nom='dns';Estat='Actiu'} | Get-Aturat).Count]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>0</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>objectes</text></tag><tag><text>canalització</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS04 · Llegir un CSV</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>usuaris.csv</code> té les columnes <code>Usuari</code>, <code>Departament</code> i <code>Actiu</code> (<code>si</code> o <code>no</code>). Escriu quants usuaris <strong>actius</strong> hi ha a
+cada departament, ordenat pel nom del departament, en el format <code>Departament: N</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[Import-Csv ./usuaris.csv | Where-Object Actiu -eq 'si' | Group-Object Departament | Sort-Object Name |
+    ForEach-Object { "$($_.Name): $($_.Count)" }]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Sistemes: 1
+Vendes: 2]]></text></expected>
+        <extra><text>"Usuari,Departament,Actiu`nanna,Sistemes,si`njoan,Vendes,si`npere,Sistemes,no`nclara,Vendes,si" | Set-Content usuaris.csv</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Alta: 1
+Zona: 2]]></text></expected>
+        <extra><text>"Actiu,Usuari,Departament`nsi,a,Zona`nsi,b,Alta`nsi,c,Zona" | Set-Content usuaris.csv</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>fitxers</text></tag><tag><text>csv</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS05 · Capturar un error</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu <code>Read-Config -Path RUTA</code>, que torni el contingut del fitxer. Si no existeix, ha de tornar el text
+<code>No trobat: RUTA</code>, sense que surti cap error.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[function Read-Config {
+    param([string]$Path)
+    try {
+        Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ForEach-Object TrimEnd
+    }
+    catch [System.Management.Automation.ItemNotFoundException] {
+        "No trobat: $Path"
+    }
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Read-Config -Path ./a.conf</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>port=443</text></expected>
+        <extra><text>'port=443' | Set-Content a.conf</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Read-Config -Path ./no.conf</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>No trobat: ./no.conf</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Read-Config -Path './[1].conf'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>ok</text></expected>
+        <extra><text>'ok' | Set-Content -LiteralPath '[1].conf'</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>errors</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS06 · Errors per IP</text></name>
+    <questiontext format="html"><text><![CDATA[<p>De les línies de <code>auth.log</code> que contenen <code>Failed password</code>, escriu cada <strong>IP</strong> i <strong>quantes</strong> en té, de més a menys, en el
+format <code>IP N</code>. La IP és la paraula que va entre <code>from</code> i <code>port</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[Select-String -Path ./auth.log -Pattern 'Failed password .* from (\S+) port' |
+    Group-Object { $_.Matches[0].Groups[1].Value } |
+    Sort-Object Count -Descending |
+    ForEach-Object { "$($_.Name) $($_.Count)" }]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[203.0.113.50 2
+198.51.100.7 1]]></text></expected>
+        <extra><text><![CDATA[@('sshd: Failed password for root from 203.0.113.50 port 1 ssh2', 'sshd: Failed password for admin from 203.0.113.50 port 2 ssh2',
+  'sshd: Accepted password for anna from 192.168.1.4 port 3 ssh2', 'sshd: Failed password for pere from 198.51.100.7 port 4 ssh2') | Set-Content auth.log]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>192.0.2.9 1</text></expected>
+        <extra><text>'sshd: Failed password for invalid user test from 192.0.2.9 port 4 ssh2' | Set-Content auth.log</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>registres</text></tag><tag><text>expressions-regulars</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS07 · Comprovar l'empremta d'un fitxer</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>Test-Empremta -Path RUTA -Sha256 EMPREMTA</code> torna <code>$true</code> si l'empremta SHA-256 del fitxer és la donada, i <code>$false</code> si no.
+Tant li fa si l'empremta està en majúscules o en minúscules.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[function Test-Empremta {
+    param([string]$Path, [string]$Sha256)
+    (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $Sha256
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True</text></expected>
+        <extra><text>Set-Content a.txt -Value 'abc' -NoNewline</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>True</text></expected>
+        <extra><text>Set-Content a.txt -Value 'abc' -NoNewline</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>. ./resposta.ps1; Test-Empremta -Path a.txt -Sha256 'ba7816bf'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>False</text></expected>
+        <extra><text>Set-Content a.txt -Value 'abc' -NoNewline</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>fitxers</text></tag><tag><text>seguretat</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>PS08 · Processos grans (diferent per a cada alumne)</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>processos.json</code> és una llista d'objectes amb <code>Nom</code> i <code>MemoriaMB</code>. Escriu el <strong>nom</strong> dels que fan servir <strong>més de
+{{ limit }} MB</strong>, de més a menys memòria.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[Get-Content ./processos.json -Raw | ConvertFrom-Json | Where-Object MemoriaMB -gt {{ limit }} |
+    Sort-Object MemoriaMB -Descending | ForEach-Object Nom]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams><![CDATA[{{- set_random_seed(STUDENT.id) -}}
+{ "limit": {{ 100 * (2 + random(4)) }} }]]></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>twig</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>1</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[enorme
+gran]]></text></expected>
+        <extra><text>'[{"Nom":"petit","MemoriaMB":50},{"Nom":"gran","MemoriaMB":900},{"Nom":"enorme","MemoriaMB":4000}]' | Set-Content processos.json</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>mes</text></expected>
+        <extra><text>'[{"Nom":"just","MemoriaMB":{{ limit }}},{"Nom":"mes","MemoriaMB":{{ limit + 1 }}}]' | Set-Content processos.json</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>aleatòria</text></tag><tag><text>objectes</text></tag></tags>
+  </question>
+</quiz>

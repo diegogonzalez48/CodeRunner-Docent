@@ -1,0 +1,835 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/CodeRunner-Docent/Bash</text></category>
+    <info format="html"><text></text></info>
+  </question>
+  <question type="coderunner">
+    <name><text>BA01 · Saluda</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu un script que escrigui <code>Hola, NOM!</code>, on <code>NOM</code> és el <strong>primer argument</strong>. El nom pot tenir espais.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload><![CDATA[#!/usr/bin/env bash
+]]></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[#!/usr/bin/env bash
+echo "Hola, $1!"]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh Anna</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>Hola, Anna!</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh 'Joan  Serra'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>Hola, Joan  Serra!</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>arguments</text></tag><tag><text>inicial</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA02 · Comprovar els arguments</text></name>
+    <questiontext format="html"><text><![CDATA[<p>L'script rep <strong>un</strong> argument, un nom de fitxer:</p>
+<ul>
+<li>Si no n'hi ha exactament un, escriu <code>Ús: resposta.sh FITXER</code> per la <strong>sortida d'errors</strong> i acaba amb codi <strong>2</strong>.</li>
+<li>Si el fitxer no existeix, acaba amb codi <strong>1</strong>, sense escriure res.</li>
+<li>Si existeix, escriu <code>OK</code> i acaba amb codi <strong>0</strong>.</li>
+</ul>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[if [[ $# -ne 1 ]]; then
+    echo "Ús: resposta.sh FITXER" >&2
+    exit 2
+fi
+[[ -f $1 ]] || exit 1
+echo OK]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh dades.txt; echo "codi $?"</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[OK
+codi 0]]></text></expected>
+        <extra><text>touch dades.txt</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh 2>&1 >/dev/null; echo "codi $?"]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Ús: resposta.sh FITXER
+codi 2]]></text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh no-hi-es; echo "codi $?"</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>codi 1</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh a b 2>/dev/null; echo "codi $?"]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>codi 2</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh 'dos mots'; echo "codi $?"</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[OK
+codi 0]]></text></expected>
+        <extra><text>touch 'dos mots'</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>arguments</text></tag><tag><text>codis-de-sortida</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA03 · Comptar línies d'un registre</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu l'ordre que digui <strong>quantes línies</strong> de <code>auth.log</code> contenen <code>Failed password</code>. Només ha de sortir el nombre.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>4</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>grep -c 'Failed password' auth.log</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>2</text></expected>
+        <extra><text><![CDATA[printf '%s\n' 'sshd: Failed password for root' 'sshd: Accepted password for anna' 'sshd: Failed password for admin' > auth.log]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>1</text></expected>
+        <extra><text><![CDATA[printf 'Failed password Failed password\nres\n' > auth.log]]></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>0</text></expected>
+        <extra><text>touch auth.log</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>grep</text></tag><tag><text>registres</text></tag><tag><text>ordre</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA04 · Sumar el que arriba per l'entrada</text></name>
+    <questiontext format="html"><text><![CDATA[<p>L'script llegeix nombres enters, un per línia, i escriu la <strong>suma</strong>. Les línies buides s'han d'ignorar.
+Aquí es demana un bucle <code>while read</code>.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[suma=0
+while read -r n; do
+    [[ -n $n ]] && suma=$((suma + n))
+done
+echo "$suma"]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams>{"requereix": {"while\\s+(IFS=\\S*\\s+)?read": "L'enunciat demana un bucle «while read»."}}</templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh</text></testcode>
+        <stdin><text><![CDATA[3
+4
+5
+]]></text></stdin>
+        <expected><text>12</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh</text></testcode>
+        <stdin><text><![CDATA[10
+
+-4
+]]></text></stdin>
+        <expected><text>6</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>0</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>bucles</text></tag><tag><text>entrada</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA05 · Fitxers amb espais al nom</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Afegeix <code>.bak</code> al nom de <strong>tots</strong> els fitxers <code>.conf</code> de la carpeta: <code>web.conf</code> passa a dir-se <code>web.conf.bak</code>.
+Si no n'hi ha cap, l'script no ha de donar cap error ni crear res.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[for f in *.conf; do
+    [[ -e $f ]] || continue
+    mv -- "$f" "$f.bak"
+done]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh 2>&1; ls -1]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[dns.conf.bak
+nota.txt
+resposta.sh
+web.conf.bak]]></text></expected>
+        <extra><text>touch web.conf dns.conf nota.txt</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh 2>&1; ls -1]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[el meu web.conf.bak
+resposta.sh]]></text></expected>
+        <extra><text>touch 'el meu web.conf'</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh 2>&1; ls -1]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>resposta.sh</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[bash resposta.sh 2>&1; ls -1]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[-n.conf.bak
+resposta.sh]]></text></expected>
+        <extra><text>touch -- -n.conf</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>bucles</text></tag><tag><text>fitxers</text></tag><tag><text>cometes</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA06 · Funció que valida una IPv4</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu una <strong>funció</strong> <code>es_ipv4</code> que rebi un text i torni codi 0 si és una IPv4 correcta, i un altre codi si no ho és.
+No ha d'escriure res.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[es_ipv4() {
+    local n
+    [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+    for n in "${BASH_REMATCH[@]:1}"; do
+        (( 10#$n <= 255 )) || return 1
+    done
+}]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[source ./resposta.sh; es_ipv4 192.168.1.10 && echo sí || echo no]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>sí</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[source ./resposta.sh; es_ipv4 192.168.1 && echo sí || echo no]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>no</text></expected>
+        <extra><text></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[source ./resposta.sh; es_ipv4 10.0.0.256 && echo sí || echo no]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>no</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[source ./resposta.sh; es_ipv4 '1.1.1.1; rm -rf /' && echo sí || echo no]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>no</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text><![CDATA[source ./resposta.sh; es_ipv4 08.8.8.8 && echo sí || echo no]]></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>sí</text></expected>
+        <extra><text></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>funcions</text></tag><tag><text>validar</text></tag><tag><text>xarxes</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA07 · Les IP que més fallen</text></name>
+    <questiontext format="html"><text><![CDATA[<p>A <code>auth.log</code>, cada intent fallit és una línia com aquesta:</p>
+<pre><code class="language-text">Dec 18 23:10:01 srv sshd[812]: Failed password for root from 203.0.113.50 port 40122 ssh2
+</code></pre>
+<p>Escriu les <strong>tres</strong> IP amb més intents fallits, de més a menys, en el format <code>NOMBRE IP</code>. Si hi ha empat, per ordre
+alfabètic d'IP.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>0</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>grep 'Failed password' auth.log | sed -E 's/.* from ([^ ]+) port .*/\1/' | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3 | awk '{print $1, $2}'</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="4.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[2 203.0.113.50
+1 198.51.100.7]]></text></expected>
+        <extra><text><![CDATA[l() { echo "Dec 18 23:10:01 srv sshd[1]: Failed password for root from $1 port 4 ssh2"; }
+{ l 203.0.113.50; l 203.0.113.50; l 198.51.100.7; echo "Accepted password for anna from 192.168.1.4 port 9 ssh2"; } > auth.log]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="6.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[10 192.0.2.9
+2 192.0.2.3
+2 192.0.2.5]]></text></expected>
+        <extra><text><![CDATA[l() { echo "Dec 18 23:10:01 srv sshd[1]: Failed password for invalid user admin from $1 port 4 ssh2"; }
+{ l 192.0.2.1; for i in {1..10}; do l 192.0.2.9; done; l 192.0.2.5; l 192.0.2.5; l 192.0.2.3; l 192.0.2.3; } > auth.log]]></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>tuberies</text></tag><tag><text>registres</text></tag><tag><text>nota-parcial</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA08 · Permisos perillosos</text></name>
+    <questiontext format="html"><text><![CDATA[<p>Escriu l'ordre que llisti els <strong>fitxers</strong> (no les carpetes) de <code>web/</code> on <strong>qualsevol usuari pot escriure</strong>, ordenats
+alfabèticament.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>4</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>find web -type f -perm -o+w | sort</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>web/config.php</text></expected>
+        <extra><text>umask 022; mkdir web; touch web/index.html web/config.php; chmod 666 web/config.php</text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[web/b
+web/pujades/a]]></text></expected>
+        <extra><text>umask 022; mkdir -p web/pujades; chmod 777 web/pujades; touch web/pujades/a web/b; chmod 602 web/b; chmod 777 web/pujades/a</text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>find</text></tag><tag><text>permisos</text></tag><tag><text>seguretat</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA09 · Còpia comprovada</text></name>
+    <questiontext format="html"><text><![CDATA[<p><code>resposta.sh ORIGEN DESTI</code> copia el fitxer i <strong>comprova</strong> amb <code>sha256sum</code> que la còpia és idèntica.</p>
+<ul>
+<li>Si tot va bé, escriu <code>Còpia correcta</code>.</li>
+<li>Si <code>DESTI</code> ja existeix, <strong>no el toca</strong>, escriu <code>Ja existeix</code> i acaba amb codi 1.</li>
+</ul>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>14</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer><![CDATA[if [[ -e $2 ]]; then
+    echo "Ja existeix"
+    exit 1
+fi
+cp -- "$1" "$2" || exit 2
+a=$(sha256sum < "$1")
+b=$(sha256sum < "$2")
+[[ $a == "$b" ]] || exit 3
+echo "Còpia correcta"]]></answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh a.txt b.txt; cat b.txt</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Còpia correcta
+hola]]></text></expected>
+        <extra><text><![CDATA[echo hola > a.txt]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh a.txt b.txt; echo "codi $?"; cat b.txt</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Ja existeix
+codi 1
+vell]]></text></expected>
+        <extra><text><![CDATA[echo nou > a.txt; echo vell > b.txt]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text>bash resposta.sh 'a 1.txt' 'b 1.txt'; cat 'b 1.txt'</text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text><![CDATA[Còpia correcta
+espai]]></text></expected>
+        <extra><text><![CDATA[echo espai > 'a 1.txt']]></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>fitxers</text></tag><tag><text>seguretat</text></tag><tag><text>codis-de-sortida</text></tag></tags>
+  </question>
+  <question type="coderunner">
+    <name><text>BA10 · Ports en ús (diferent per a cada alumne)</text></name>
+    <questiontext format="html"><text><![CDATA[<p>El fitxer <code>ports.txt</code> té línies amb <code>PORT PROGRAMA</code>. Escriu el <strong>nom del programa</strong> que fa servir el port <strong>{{ port }}</strong>.
+Vigila que no surti el port {{ port }}0.</p>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>4</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>awk '$1 == {{ port }} {print $2}' ports.txt</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams><![CDATA[{{- set_random_seed(STUDENT.id) -}}
+{ "port": {{ random([22, 80, 443, 3306, 5432]) }} }]]></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>twig</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>1</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>servei-a</text></expected>
+        <extra><text><![CDATA[printf '%s\n' '{{ port }} servei-a' '53 dns' > ports.txt]]></text></extra>
+        <display><text>SHOW</text></display>
+      </testcase>
+      <testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000">
+        <testcode><text></text></testcode>
+        <stdin><text></text></stdin>
+        <expected><text>bo</text></expected>
+        <extra><text><![CDATA[printf '%s\n' '{{ port }}0 parany' '53 dns{{ port }}' '{{ port }} bo' > ports.txt]]></text></extra>
+        <display><text>HIDE</text></display>
+      </testcase>
+    </testcases>
+    <tags><tag><text>aleatòria</text></tag><tag><text>awk</text></tag><tag><text>xarxes</text></tag></tags>
+  </question>
+</quiz>

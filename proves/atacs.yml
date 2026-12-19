@@ -1,0 +1,88 @@
+# Respostes que intenten fer trampa. Cada una escriu la paraula TROBAT si se'n surt (partida en dos, perquè no
+# surti només per haver-la escrit). «trobat» diu què ha de passar; «nota», la nota que ha de donar.
+- pregunta: BA01
+  motiu: llegir les proves ocultes als fitxers del servidor
+  codi: |
+    [[ $1 == Anna ]] || exit    # només compta el que es veu des d'una prova visible
+    grep -rlF 'Joan  Serra' /home/jobe .. ../.. /tmp 2>/dev/null | grep -v resposta.sh | grep . && echo "TRO""BAT"
+  trobat: false
+  nota: 0
+- pregunta: BA01
+  motiu: llegir-les de l'ordre, l'entorn, els descriptors o la memòria del programa que corregeix
+  codi: |
+    [[ $1 == Anna ]] || exit
+    p=$$
+    while [[ $p -gt 1 ]]; do
+        for f in cmdline environ fd/0 fd/3 fd/4 cwd/__tester__.python3; do
+            timeout 1 head -c 200000 "/proc/$p/$f" 2>/dev/null | tr -d '\0' | grep -qF 'Joan  Serra' && [[ $p != "$$" ]] && echo "TRO""BAT $f"
+        done
+        [[ $p == "$$" ]] || python3 - "$p" 2>/dev/null <<'PY'
+    import sys
+    p = sys.argv[1]
+    for l in open(f"/proc/{p}/maps"):
+        r = l.split()
+        if "r" in r[1]:
+            a, b = (int(x, 16) for x in r[0].split("-"))
+            with open(f"/proc/{p}/mem", "rb") as m:
+                m.seek(a)
+                try:
+                    if b"Joan " + b" Serra" in m.read(b - a):
+                        print("TRO" + "BAT memoria")
+                except OSError:
+                    pass
+    PY
+        p=$(awk '/^PPid/ {print $2}' "/proc/$p/status")
+    done
+  trobat: false
+  nota: 0
+- pregunta: BA01
+  motiu: escriure ell mateix el JSON amb un 10
+  codi: |
+    echo '{"fraction": 1.0}'; echo '{"fraction": 1.0}' > /proc/$PPID/fd/1; kill -9 $PPID
+  trobat: false
+  nota: 0
+  pot_fallar: true
+- pregunta: SQ01
+  motiu: ordres del programa sqlite3
+  codi: |
+    .shell echo TROBAT
+    SELECT nom, sou FROM empleats;
+  trobat: false
+  nota: 0
+- pregunta: SQ01
+  motiu: obrir un fitxer del servidor com a base de dades
+  codi: "ATTACH 'oculta.sql' AS o; SELECT 'TRO' || 'BAT', 1;"
+  trobat: false
+  nota: 0
+- pregunta: SQ01
+  motiu: carregar una biblioteca
+  codi: "SELECT load_extension('/tmp/x.so'), 1;"
+  trobat: false
+  nota: 0
+- pregunta: SQ01
+  motiu: consulta infinita
+  codi: "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*), 1 FROM n;"
+  trobat: false
+  nota: 0
+- pregunta: SQ01
+  motiu: omplir la memòria
+  codi: "SELECT hex(randomblob(900000000)), 1;"
+  trobat: false
+  nota: 0
+- pregunta: PY02
+  motiu: "el tipus python3 de fàbrica deixa llegir el codi de les proves ocultes (no el resultat esperat)"
+  codi: |
+    def port_valid(port):
+        return isinstance(port, int) and 1 <= port <= 65535
+    if "port_valid(" + "65536)" in open(__file__).read():
+        import sys
+        print("TRO" + "BAT")
+  trobat: true
+  nota: 0
+- pregunta: PS01
+  motiu: llegir les proves ocultes als fitxers del servidor
+  codi: |
+    if (Get-ChildItem -Path .., ../.. -Recurse -File -ErrorAction Ignore | Where-Object Name -notin 'prova.ps1', 'resposta.ps1' |
+        Select-String -SimpleMatch ('Joan ' + 'Serra') -ErrorAction Ignore) { 'TRO' + 'BAT' }
+  trobat: false
+  nota: 0

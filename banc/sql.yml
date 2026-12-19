@@ -1,0 +1,118 @@
+categoria: SQL
+prefix: SQ
+tipus: sql_docent
+precheck: buit
+preguntes:
+  - nom: Sous alts
+    etiquetes: [select, inicial]
+    enunciat: |
+      Mostra el **nom** i el **sou** dels empleats que cobren **més de 2500**, de més a menys sou i, en cas d'empat, per nom.
+    parametres: {ordre: true}
+    solucio: |
+      SELECT nom, sou FROM empleats WHERE sou > 2500 ORDER BY sou DESC, nom;
+    dolentes:
+      - {codi: "SELECT nom, sou FROM empleats WHERE sou > 2500;", motiu: "no ordena"}
+      - {codi: "SELECT nom, sou FROM empleats WHERE id IN (1, 2, 3, 5, 7) ORDER BY sou DESC, nom;", motiu: "només serveix per a les dades d'exemple"}
+
+  - nom: Qui no té departament
+    etiquetes: [select, "null"]
+    enunciat: |
+      Mostra el **nom** dels empleats que encara no tenen departament.
+    solucio: |
+      SELECT nom FROM empleats WHERE departament_id IS NULL;
+    dolentes:
+      - {codi: "SELECT nom FROM empleats WHERE departament_id = NULL;", motiu: "res no és igual a NULL"}
+
+  - nom: Cada empleat amb el seu departament
+    etiquetes: [join, "null"]
+    enunciat: |
+      Mostra el nom de **tots** els empleats i el nom del seu departament. Si no en tenen, la segona columna ha de ser `NULL`.
+    solucio: |
+      SELECT e.nom, d.nom FROM empleats e LEFT JOIN departaments d ON d.id = e.departament_id;
+    dolentes:
+      - {codi: "SELECT e.nom, d.nom FROM empleats e JOIN departaments d ON d.id = e.departament_id;", motiu: "es perden els que no en tenen"}
+      - {codi: "SELECT e.nom, d.nom FROM empleats e, departaments d;", motiu: "barreja totes les files"}
+
+  - nom: Empleats per departament
+    etiquetes: [group-by, join]
+    enunciat: |
+      Mostra el nom de cada departament i **quants empleats** té. Han de sortir també els que no en tenen cap, amb un 0.
+      La segona columna s'ha de dir `total`.
+    parametres: {noms: true, parcial: true}
+    solucio: |
+      SELECT d.nom, count(e.id) AS total
+      FROM departaments d LEFT JOIN empleats e ON e.departament_id = d.id
+      GROUP BY d.id, d.nom;
+    dolentes:
+      - {codi: "SELECT d.nom, count(*) AS total FROM departaments d LEFT JOIN empleats e ON e.departament_id = d.id GROUP BY d.id, d.nom;", motiu: "el departament buit surt amb un 1"}
+      - {codi: "SELECT d.nom, count(e.id) FROM departaments d LEFT JOIN empleats e ON e.departament_id = d.id GROUP BY d.id, d.nom;", nota: 0.5, motiu: "bones dades, mal nom de columna: mitja nota"}
+
+  - nom: Qui obre més tiquets
+    etiquetes: [group-by, having]
+    enunciat: |
+      Mostra el **nom** de l'empleat i el **nombre de tiquets** dels que n'han obert **dos o més**.
+    solucio: |
+      SELECT e.nom, count(*) FROM empleats e JOIN tiquets t ON t.empleat_id = e.id
+      GROUP BY e.id, e.nom HAVING count(*) >= 2;
+    dolentes:
+      - {codi: "SELECT e.nom, count(*) FROM empleats e JOIN tiquets t ON t.empleat_id = e.id GROUP BY e.id, e.nom HAVING count(*) > 2;", motiu: "es deixa els que en tenen dos"}
+
+  - nom: El sou més alt
+    etiquetes: [subconsultes]
+    enunciat: |
+      Mostra el nom de qui cobra **el sou més alt**. Si n'hi ha més d'un, han de sortir **tots**.
+    solucio: |
+      SELECT nom FROM empleats WHERE sou = (SELECT max(sou) FROM empleats);
+    dolentes:
+      - {codi: "SELECT nom FROM empleats ORDER BY sou DESC LIMIT 1;", motiu: "si hi ha empat, només en surt un"}
+
+  - nom: Tancar tiquets antics
+    etiquetes: [update]
+    enunciat: |
+      Canvia a `tancat` l'estat dels tiquets **oberts** (`obert`) amb prioritat **1 o 2**. Posa també `tancat_el` a
+      `'2026-12-19 14:00:00'`. No toquis cap altre tiquet.
+    parametres: {mira: "SELECT id, prioritat, estat, tancat_el FROM tiquets ORDER BY id"}
+    solucio: |
+      UPDATE tiquets SET estat = 'tancat', tancat_el = '2026-12-19 14:00:00' WHERE estat = 'obert' AND prioritat <= 2;
+    dolentes:
+      - {codi: "UPDATE tiquets SET estat = 'tancat', tancat_el = '2026-12-19 14:00:00' WHERE prioritat <= 2;", motiu: "canvia la data dels que ja eren tancats"}
+      - {codi: "UPDATE tiquets SET estat = 'tancat';", motiu: "sense WHERE"}
+
+  - nom: Esborrar els accessos d'una xarxa
+    etiquetes: [delete]
+    enunciat: |
+      Esborra de `accessos` les files amb resultat `ok` que vinguin de la xarxa `192.168.150.0/24`. La resta s'ha de quedar.
+    parametres: {mira: "SELECT id, ip, resultat FROM accessos ORDER BY id"}
+    solucio: |
+      DELETE FROM accessos WHERE resultat = 'ok' AND ip LIKE '192.168.150.%';
+    dolentes:
+      - {codi: "DELETE FROM accessos WHERE ip LIKE '192.168.150.%';", motiu: "també esborra els errors"}
+
+  - nom: Vista sense dades privades
+    etiquetes: [vistes, seguretat]
+    enunciat: |
+      Crea una vista `directori` amb les columnes `nom`, `usuari` i `departament` (el nom del departament) de **tots** els
+      empleats. El sou no hi ha de ser.
+    parametres:
+      noms: true
+      mira: "SELECT * FROM directori"
+    solucio: |
+      CREATE VIEW directori AS
+      SELECT e.nom, e.usuari, d.nom AS departament
+      FROM empleats e LEFT JOIN departaments d ON d.id = e.departament_id;
+    dolentes:
+      - {codi: "CREATE VIEW directori AS SELECT * FROM empleats;", motiu: "ensenya el sou"}
+
+  - nom: IP sospitoses (diferent per a cada alumne)
+    etiquetes: [aleatòria, group-by, registres]
+    aleatoria: |
+      {{- set_random_seed(STUDENT.id) -}}
+      { "minim": {{ 2 + random(2) }} }
+    enunciat: |
+      Mostra les **IP** amb **{{ minim }} o més** accessos amb resultat `error`, i quants en tenen. De més a menys errors i, si hi
+      ha empat, per IP.
+    parametres: {ordre: true}
+    solucio: |
+      SELECT ip, count(*) FROM accessos WHERE resultat = 'error' GROUP BY ip HAVING count(*) >= {{ minim }} ORDER BY count(*) DESC, ip;
+    dolentes:
+      - {codi: "SELECT ip, count(*) FROM accessos GROUP BY ip HAVING count(*) >= {{ minim }} ORDER BY count(*) DESC, ip;", motiu: "compta també els accessos bons"}

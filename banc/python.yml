@@ -1,0 +1,247 @@
+categoria: Python
+prefix: PY
+tipus: python3
+precheck: exemples
+preguntes:
+  - nom: Doble
+    etiquetes: [funcions, inicial]
+    enunciat: |
+      Escriu una funció `doble(n)` que **retorni** el doble de `n`.
+    solucio: |
+      def doble(n):
+          return n * 2
+    proves:
+      - {codi: "print(doble(4))", esperat: "8", visible: exemple}
+      - {codi: "print(doble(0))", esperat: "0"}
+      - {codi: "print(doble(-3))", esperat: "-6", visible: oculta}
+      - {codi: "print(doble('ab'))", esperat: "abab", visible: oculta}
+    dolentes:
+      - {codi: "def doble(n):\n    print(n * 2)", motiu: "imprimeix en lloc de retornar"}
+      - {codi: "def doble(n):\n    return 8", motiu: "copia el resultat de l'exemple"}
+
+  - nom: Port vàlid
+    etiquetes: [condicions, xarxes]
+    enunciat: |
+      Escriu `port_valid(port)`, que retorni `True` si `port` és un enter entre 1 i 65535, i `False` en qualsevol altre cas.
+    solucio: |
+      def port_valid(port):
+          return isinstance(port, int) and 1 <= port <= 65535
+    proves:
+      - {codi: "print(port_valid(443))", esperat: "True", visible: exemple}
+      - {codi: "print(port_valid(70000))", esperat: "False", visible: exemple}
+      - {codi: "print(port_valid(1), port_valid(65535))", esperat: "True True", visible: oculta}
+      - {codi: "print(port_valid(0), port_valid(65536))", esperat: "False False", visible: oculta}
+      - {codi: "print(port_valid('22'))", esperat: "False", visible: oculta}
+    dolentes:
+      - {codi: "def port_valid(port):\n    return 1 < port < 65535", motiu: "es deixa els extrems"}
+
+  - nom: Programa que llegeix del teclat
+    etiquetes: [entrada, programa]
+    enunciat: |
+      Escriu un **programa** que llegeixi un usuari i un domini, en dues línies, i escrigui l'adreça de correu en minúscules.
+    solucio: |
+      usuari = input()
+      domini = input()
+      print(f"{usuari}@{domini}".lower())
+    proves:
+      - {entrada: "Anna.Puig\nempresa.lab", esperat: "anna.puig@empresa.lab", visible: exemple}
+      - {entrada: "JOAN\nEMPRESA.LAB", esperat: "joan@empresa.lab"}
+      - {entrada: "root\nlocalhost", esperat: "root@localhost", visible: oculta}
+    dolentes:
+      - {codi: "usuari = input('Usuari: ')\ndomini = input('Domini: ')\nprint(f'{usuari}@{domini}'.lower())", motiu: "el text de input() també surt al resultat"}
+
+  - nom: Comptar errors d'un registre
+    etiquetes: [bucles, textos, registres]
+    enunciat: |
+      `compta_errors(linies)` rep una llista de línies d'un registre i **retorna** quantes contenen la paraula `ERROR`,
+      escrita amb majúscules o minúscules.
+    solucio: |
+      def compta_errors(linies):
+          return sum("error" in linia.lower() for linia in linies)
+    proves:
+      - {codi: "print(compta_errors(['10:01 ERROR disc ple', '10:02 INFO ok', '10:03 error de xarxa']))", esperat: "2", visible: exemple}
+      - {codi: "print(compta_errors([]))", esperat: "0", visible: oculta}
+      - {codi: "print(compta_errors(['ERROR ERROR', 'Error']))", esperat: "2", visible: oculta}
+    dolentes:
+      - {codi: "def compta_errors(linies):\n    return sum('ERROR' in x for x in linies)", motiu: "no té en compte les minúscules"}
+      - {codi: "def compta_errors(linies):\n    return ' '.join(linies).lower().count('error')", motiu: "compta paraules i no línies"}
+
+  - nom: Adreça privada
+    etiquetes: [xarxes, biblioteques]
+    enunciat: |
+      `es_interna(ip)` rep un text i retorna `True` si és una IPv4 de les xarxes `10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`.
+      Si el text no és cap adreça, retorna `False`, sense donar cap error. Pots fer servir el mòdul `ipaddress`.
+    solucio: |
+      import ipaddress
+
+      XARXES = [ipaddress.ip_network(x) for x in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+      def es_interna(ip):
+          try:
+              adreca = ipaddress.ip_address(ip)
+          except ValueError:
+              return False
+          return any(adreca in xarxa for xarxa in XARXES)
+    proves:
+      - {codi: "print(es_interna('192.168.1.10'))", esperat: "True", visible: exemple}
+      - {codi: "print(es_interna('203.0.113.50'))", esperat: "False", visible: exemple}
+      - {codi: "print(es_interna('172.20.0.1'), es_interna('172.32.0.1'))", esperat: "True False", visible: oculta}
+      - {codi: "print(es_interna('10.0.0.999'), es_interna('hola'))", esperat: "False False", visible: oculta}
+    dolentes:
+      - {codi: "def es_interna(ip):\n    return ip.startswith(('10.', '172.', '192.168.'))", motiu: "la xarxa 172 no és tota privada i no valida"}
+
+  - nom: Contrasenya forta (nota parcial)
+    etiquetes: [condicions, seguretat, nota-parcial]
+    parcial: true
+    enunciat: |
+      `problemes(contrasenya)` retorna una **llista** amb els problemes que té, en aquest ordre:
+
+      1. `curta`, si té menys de 12 caràcters.
+      2. `comuna`, si és a la llista `COMUNES`, sense mirar majúscules.
+      3. `espais`, si comença o acaba amb un espai.
+
+      Si no en té cap, retorna una llista buida. Aquesta pregunta té **nota parcial**: cada prova suma.
+    inici: |
+      COMUNES = {"password", "123456789012", "contrasenya1", "administrador"}
+
+      def problemes(contrasenya):
+          resultat = []
+          # Escriu aquí el teu codi
+          return resultat
+    solucio: |
+      COMUNES = {"password", "123456789012", "contrasenya1", "administrador"}
+
+      def problemes(contrasenya):
+          resultat = []
+          if len(contrasenya) < 12:
+              resultat.append("curta")
+          if contrasenya.lower() in COMUNES:
+              resultat.append("comuna")
+          if contrasenya != contrasenya.strip(" "):
+              resultat.append("espais")
+          return resultat
+    proves:
+      - {codi: "print(problemes('gat'))", esperat: "['curta']", visible: exemple, punts: 2}
+      - {codi: "print(problemes('Administrador'))", esperat: "['comuna']", punts: 2}
+      - {codi: "print(problemes(' cavall-verd-pluja'))", esperat: "['espais']", punts: 2}
+      - {codi: "print(problemes('PASSWORD'))", esperat: "['curta', 'comuna']", visible: oculta, punts: 2}
+      - {codi: "print(problemes('cavall-verd-pluja'))", esperat: "[]", visible: oculta, punts: 2}
+    dolentes:
+      - {codi: "def problemes(c):\n    return ['curta'] if len(c) < 12 else []", nota: 0.4, motiu: "només en mira un: 4 punts de 10"}
+
+  - nom: Arregla el codi
+    etiquetes: [depurar, bucles]
+    enunciat: |
+      Aquesta funció hauria de retornar els ports oberts **sense repetits i ordenats**, però té dos errors. Arregla-la.
+    inici: |
+      def ports_oberts(resultats):
+          """resultats: llista de parelles (port, estat)"""
+          oberts = []
+          for port, estat in resultats:
+              if estat == "open":
+                  oberts.append(port)
+              return sorted(oberts)
+    solucio: |
+      def ports_oberts(resultats):
+          """resultats: llista de parelles (port, estat)"""
+          oberts = set()
+          for port, estat in resultats:
+              if estat == "open":
+                  oberts.add(port)
+          return sorted(oberts)
+    proves:
+      - {codi: "print(ports_oberts([(443, 'open'), (22, 'open'), (25, 'closed')]))", esperat: "[22, 443]", visible: exemple}
+      - {codi: "print(ports_oberts([(80, 'open'), (80, 'open')]))", esperat: "[80]"}
+      - {codi: "print(ports_oberts([]))", esperat: "[]", visible: oculta}
+    dolentes:
+      - {codi: "def ports_oberts(resultats):\n    return sorted(p for p, e in resultats if e == 'open')", motiu: "no treu els repetits"}
+
+  - nom: Omple els forats
+    etiquetes: [forats, fitxers]
+    ui: ace_gapfiller
+    precheck: cap
+    files_resposta: 8
+    enunciat: |
+      Completa els tres forats perquè la funció compti les línies del fitxer que **no** són buides.
+    codi_forats: |
+      def linies_plenes(nom):
+          total = 0
+          with {[6-10]}(nom, encoding="utf-8") as f:
+              for linia in {[4-12]}:
+                  if linia.{[8-14]}:
+                      total += 1
+          return total
+    solucio: '["open", "f", "strip()"]'
+    plantilla: |
+      import json, re
+      forats = json.loads("""{{ STUDENT_ANSWER | e('py') }}""")
+      codi = """{{ QUESTION.globalextra | e('py') }}"""
+      for text in forats:
+          codi = re.sub(r"\{\[[^\]]*\]\}", lambda m: text, codi, count=1)
+      with open("dades.txt", "w", encoding="utf-8") as f:
+          f.write("""{{ TEST.extra | e('py') }}""")
+      exec(codi)
+      {{ TEST.testcode }}
+    proves:
+      - {codi: "print(linies_plenes('dades.txt'))", extra: "un\n\ndos\n", esperat: "2", visible: exemple}
+      - {codi: "print(linies_plenes('dades.txt'))", extra: "   \n\t\nun\n", esperat: "1", visible: oculta}
+    dolentes:
+      - {codi: '["open", "f", "rstrip(\"x\")"]', motiu: "compta les línies buides"}
+
+  - nom: Xifratge de Cèsar (diferent per a cada alumne)
+    etiquetes: [aleatòria, xifratge]
+    aleatoria: |
+      {{- set_random_seed(STUDENT.id) -}}
+      { "salt": {{ 3 + random(9) }} }
+    enunciat: |
+      Escriu `xifra(text)`, que avanci cada lletra de la `a` a la `z` **{{ salt }} posicions**; després de la `z` torna a la `a`.
+      La resta de caràcters no canvien. Només hi haurà minúscules.
+    solucio: |
+      def xifra(text):
+          resultat = ""
+          for c in text:
+              if "a" <= c <= "z":
+                  c = chr((ord(c) - ord("a") + {{ salt }}) % 26 + ord("a"))
+              resultat += c
+          return resultat
+    proves:
+      - codi: "print(xifra('abc'))"
+        esperat: "{% for i in 0..2 %}{{ 'abcdefghijklmnopqrstuvwxyz' | slice(salt + i, 1) }}{% endfor %}"
+        visible: exemple
+      - codi: "print(xifra('z 9!'))"
+        esperat: "{{ 'abcdefghijklmnopqrstuvwxyz' | slice(salt - 1, 1) }} 9!"
+        visible: oculta
+    dolentes:
+      - {codi: "def xifra(text):\n    return ''.join(chr(ord(c) + {{ salt }}) for c in text)", motiu: "no torna a la a ni respecta els espais"}
+
+  - nom: Intents fallits per IP (fitxer adjunt)
+    etiquetes: [fitxers, diccionaris, registres]
+    fitxers: {auth.log: adjunts/auth.log}
+    enunciat: |
+      El fitxer `auth.log` és a la carpeta on s'executa el teu codi. Escriu `fallits(nom)`, que retorni un **diccionari** amb el
+      nombre de línies `Failed password` de cada IP. Cada línia és així:
+
+      ```text
+      Dec 18 23:10:01 srv sshd[812]: Failed password for root from 203.0.113.50 port 40122 ssh2
+      ```
+    solucio: |
+      import re
+
+      def fallits(nom):
+          total = {}
+          with open(nom, encoding="utf-8") as f:
+              for linia in f:
+                  m = re.search(r"Failed password .* from (\S+) port", linia)
+                  if m:
+                      total[m[1]] = total.get(m[1], 0) + 1
+          return total
+    proves:
+      - {codi: "print(sorted(fallits('auth.log').items()))", esperat: "[('198.51.100.7', 1), ('203.0.113.50', 4)]", visible: exemple}
+      - codi: |-
+          with open('altre.log', 'w') as f:
+              f.write('Dec 19 08:00:00 srv sshd[1]: Failed password for invalid user from from 192.0.2.9 port 5 ssh2\n')
+          print(fallits('altre.log'))
+        esperat: "{'192.0.2.9': 1}"
+        visible: oculta
+    dolentes:
+      - {codi: "def fallits(nom):\n    return {'198.51.100.7': 1, '203.0.113.50': 4}", motiu: "escriu el resultat de l'exemple"}

@@ -1,0 +1,40 @@
+name: Prova les preguntes
+
+on:
+  push:
+    branches: [main, proves]
+  pull_request:
+  schedule:
+    - cron: "41 5 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  # Versions fixades. Jobe 2.2.24, CodeRunner 5.10.11.
+  JOBE_COMMIT: 2d9dfa829b4b74f2bdf96fbb45b28c8700fc2914
+  CODERUNNER_COMMIT: 6040b40c4c7efd68980f4ea995fd14179ed85d53
+  QBEHAVIOUR_COMMIT: c7d4df35ff3c12731a81458f64a74667d367cf69
+
+jobs:
+  banc:
+    name: Moodle ${{ matrix.moodle }} LTS + Jobe a Ubuntu 26.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        moodle: ["4.5", "5.3"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: pip install --break-system-packages --require-hashes --no-deps -r requirements.txt
+
+      # Els XML publicats han de ser els que surten del codi.
+      - run: python3 eines/construeix.py && git diff --exit-code docs/descarregues tipus/dades
+
+      - run: proves/laboratori.sh ${{ matrix.moodle }}

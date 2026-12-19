@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category><text>$course$/top/CodeRunner-Docent/Tipus propis</text></category>
+    <info format="html"><text></text></info>
+  </question>
+  <question type="coderunner">
+    <name><text>PROTOTYPE_bash_docent</text></name>
+    <questiontext format="html"><text><![CDATA[<p><strong>Bash: script, funció o ordre</strong></p><pre>Tipus «bash_docent»: un script, una funció o una ordre de Bash.
+
+Cada prova s'executa en una carpeta nova i buida:
+  - Extra:          ordres que preparen la carpeta abans (crear fitxers, per exemple)
+  - Codi de prova:  l'ordre que s'executa; si és buit, «bash resposta.sh»
+  - Entrada:        l'entrada estàndard
+Paràmetres: requereix, prohibeix (expressió regular → missatge) i temps (segons per prova; 5 per defecte).
+</pre>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>bash_docent</coderunnertype>
+    <prototypetype>2</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>12</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace>1</useace>
+    <resultcolumns></resultcolumns>
+    <template><![CDATA["""Tipus «bash_docent»: un script, una funció o una ordre de Bash.
+
+Cada prova s'executa en una carpeta nova i buida:
+  - Extra:          ordres que preparen la carpeta abans (crear fitxers, per exemple)
+  - Codi de prova:  l'ordre que s'executa; si és buit, «bash resposta.sh»
+  - Entrada:        l'entrada estàndard
+Paràmetres: requereix, prohibeix (expressió regular → missatge) i temps (segons per prova; 5 per defecte).
+"""
+# --- Part comuna: dades de la pregunta, taula de resultats i execució aïllada ---
+import ctypes, html, json, os, re, shutil, subprocess, sys, tempfile
+
+RESPOSTA = json.loads("""{{ STUDENT_ANSWER | json_encode | e('py') }}""").replace("\r\n", "\n")
+PROVES = json.loads("""{{ TESTCASES | json_encode | e('py') }}""")
+PARAMS = json.loads("""{{ QUESTION.parameters | json_encode | e('py') }}""") or {}
+TOT_O_RES = json.loads("""{{ QUESTION.allornothing | json_encode | e('py') }}""") not in (0, "0", False, None)
+PRECHECK = "{{ IS_PRECHECK }}" == "1"
+if isinstance(PROVES, dict):
+    PROVES = list(PROVES.values())
+if not isinstance(PARAMS, dict):
+    PARAMS = {}
+
+# El programa que corregeix porta les proves ocultes a dins. Abans d'executar res de l'alumne, s'esborra
+# el fitxer (i la còpia compilada que en fa Jobe) i es tanca la porta de /proc perquè no es pugui llegir.
+shutil.rmtree("__pycache__", ignore_errors=True)
+try:
+    os.remove(os.path.abspath(__file__))
+except OSError:
+    pass
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 0
+
+
+def acaba(fraccio, **camps):
+    """Torna el resultat a CodeRunner, sempre en JSON, i acaba."""
+    camps["fraction"] = max(0.0, min(1.0, fraccio))
+    print(json.dumps({k: v for k, v in camps.items() if v is not None}))
+    sys.exit(0)
+
+
+def avis(text):
+    return "<p>" + html.escape(text).replace("\n", "<br>") + "</p>"
+
+
+def sense_comentaris(codi, marca):
+    """Treu les línies de comentari, perquè no comptin com a codi."""
+    return "\n".join(x for x in codi.split("\n") if not x.lstrip().startswith(marca))
+
+
+def condicions(codi):
+    """Comprova els paràmetres «requereix» i «prohibeix»: {"expressió regular": "missatge"}."""
+    errors = []
+    for patro, missatge in (PARAMS.get("requereix") or {}).items():
+        if not re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    for patro, missatge in (PARAMS.get("prohibeix") or {}).items():
+        if re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    return errors
+
+
+def neteja(text):
+    """Els espais al final de línia i les línies buides del final no compten."""
+    return "\n".join(x.rstrip() for x in (text or "").replace("\r\n", "\n").rstrip().split("\n"))
+
+
+def executa(ordre, entrada, carpeta, limit, entorn=None):
+    """Executa una ordre a la carpeta donada. Torna (sortida, errors, codi)."""
+    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": carpeta, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TMPDIR": carpeta}
+    env.update(entorn or {})
+    try:
+        p = subprocess.run(ordre, input=(entrada or "").encode(), cwd=carpeta, env=env, timeout=limit,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        return p.stdout.decode("utf-8", "replace")[:20000], p.stderr.decode("utf-8", "replace")[:4000], p.returncode
+    except subprocess.TimeoutExpired:
+        return "", f"Temps esgotat: ha passat de {limit} segons.", 124
+
+
+def amagada(prova, be):
+    mostra = prova.get("display", "SHOW")
+    return mostra == "HIDE" or (mostra == "HIDE_IF_FAIL" and not be) or (mostra == "HIDE_IF_SUCCEED" and be)
+
+
+def corregeix(fa_prova):
+    """Passa totes les proves amb fa_prova(prova) -> (sortida, errors) i fa la taula."""
+    files, total, punts, ocultes = [["iscorrect", "Prova", "Entrada", "Esperat", "Obtingut", "ishidden"]], 0.0, 0.0, 0
+    tapa = False
+    for prova in PROVES:
+        sortida, errors = fa_prova(prova)
+        be = neteja(sortida) == neteja(prova.get("expected"))
+        obtingut = neteja(sortida)
+        if not be and errors.strip():
+            obtingut = (obtingut + "\n\n[errors]\n" + errors.strip()).strip()
+        oculta = amagada(prova, be) or tapa
+        if not be and str(prova.get("hiderestiffail", "0")) == "1":
+            tapa = True
+        pes = float(prova.get("mark") or 1)
+        total += pes
+        punts += pes if be else 0
+        ocultes += 1 if oculta and not be else 0
+        files.append([1 if be else 0, prova.get("testcode") or "", prova.get("stdin") or "", neteja(prova.get("expected")),
+                      obtingut, 1 if oculta else 0])
+    if not any(f[2] for f in files[1:]):      # sense entrada, sobra la columna
+        files = [f[:2] + f[3:] for f in files]
+    fraccio = punts / total if total else 0
+    if TOT_O_RES and fraccio < 1:
+        fraccio = 0.0
+    peu = avis("Falla alguna prova oculta: pensa en els casos que l'enunciat no posa d'exemple.") if ocultes else None
+    acaba(fraccio, testresults=files, epiloguehtml=peu, showdifferences=None)
+# --- Final de la part comuna ---
+
+
+carpeta = tempfile.mkdtemp(dir=os.getcwd())
+with open(os.path.join(carpeta, "resposta.sh"), "w") as f:
+    f.write(RESPOSTA + "\n")
+_, errors, codi = executa(["bash", "-n", "resposta.sh"], "", carpeta, 5)
+if codi:
+    acaba(0, prologuehtml=avis("Hi ha un error de sintaxi. No s'ha executat cap prova:\n" + errors))
+shutil.rmtree(carpeta)
+
+falten = condicions(sense_comentaris(RESPOSTA, "#"))
+if falten:
+    acaba(0, prologuehtml=avis("\n".join(falten)))
+if PRECHECK and not any(p.get("testcode") or p.get("expected") for p in PROVES):
+    acaba(1, prologuehtml=avis("La sintaxi és correcta."))
+
+
+def fa_prova(prova):
+    carpeta = tempfile.mkdtemp(dir=os.getcwd())
+    if (prova.get("extra") or "").strip():
+        _, errors, codi = executa(["bash", "-e", "-c", prova["extra"]], "", carpeta, 5)
+        if codi:
+            return "", "La preparació de la prova ha fallat. Avisa el docent.\n" + errors
+    with open(os.path.join(carpeta, "resposta.sh"), "w") as f:
+        f.write(RESPOSTA + "\n")
+    os.chmod(os.path.join(carpeta, "resposta.sh"), 0o700)
+    sortida, errors, _ = executa(["bash", "-c", prova.get("testcode") or "bash resposta.sh"], prova.get("stdin"),
+                                 carpeta, int(PARAMS.get("temps", 5)))
+    shutil.rmtree(carpeta, ignore_errors=True)
+    return sortida, errors
+
+
+corregeix(fa_prova)
+]]></template>
+    <iscombinatortemplate>1</iscombinatortemplate>
+    <allowmultiplestdins>1</allowmultiplestdins>
+    <answer></answer>
+    <validateonsave>0</validateonsave>
+    <testsplitterre><![CDATA[|#<ab@17943918#@>#\n|ms]]></testsplitterre>
+    <language>python3</language>
+    <acelang>sh</acelang>
+    <sandbox></sandbox>
+    <grader>TemplateGrader</grader>
+    <cputimelimitsecs>40</cputimelimitsecs>
+    <memlimitmb>400</memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin>ace</uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+    </testcases>
+  </question>
+  <question type="coderunner">
+    <name><text>PROTOTYPE_sql_docent</text></name>
+    <questiontext format="html"><text><![CDATA[<p><strong>SQL amb una base visible i una d'oculta</strong></p><pre>Tipus «sql_docent»: compara la consulta de l'alumne amb la del docent en dues bases.
+
+La solució és el camp Resposta de la pregunta. No calen resultats esperats: n'hi ha prou amb una prova buida.
+Les bases surten dels fitxers exemple.sql (visible) i oculta.sql (oculta), adjunts al tipus o a la pregunta.
+Paràmetres:
+  ordre     true si l'ordre de les files compta
+  noms      true si els noms de les columnes han de coincidir
+  mira      consulta que ensenya com ha quedat la base, quan la resposta la modifica (UPDATE, INSERT, CREATE…)
+  parcial   true per donar mitja nota si les files són bones però l'ordre o els noms no
+  requereix, prohibeix   expressió regular → missatge
+No s'executa cap programa: tot passa dins de SQLite, en memòria i sense accés a fitxers.
+</pre>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>sql_docent</coderunnertype>
+    <prototypetype>2</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>12</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace>1</useace>
+    <resultcolumns></resultcolumns>
+    <template><![CDATA["""Tipus «sql_docent»: compara la consulta de l'alumne amb la del docent en dues bases.
+
+La solució és el camp Resposta de la pregunta. No calen resultats esperats: n'hi ha prou amb una prova buida.
+Les bases surten dels fitxers exemple.sql (visible) i oculta.sql (oculta), adjunts al tipus o a la pregunta.
+Paràmetres:
+  ordre     true si l'ordre de les files compta
+  noms      true si els noms de les columnes han de coincidir
+  mira      consulta que ensenya com ha quedat la base, quan la resposta la modifica (UPDATE, INSERT, CREATE…)
+  parcial   true per donar mitja nota si les files són bones però l'ordre o els noms no
+  requereix, prohibeix   expressió regular → missatge
+No s'executa cap programa: tot passa dins de SQLite, en memòria i sense accés a fitxers.
+"""
+# --- Part comuna: dades de la pregunta, taula de resultats i execució aïllada ---
+import ctypes, html, json, os, re, shutil, subprocess, sys, tempfile
+
+RESPOSTA = json.loads("""{{ STUDENT_ANSWER | json_encode | e('py') }}""").replace("\r\n", "\n")
+PROVES = json.loads("""{{ TESTCASES | json_encode | e('py') }}""")
+PARAMS = json.loads("""{{ QUESTION.parameters | json_encode | e('py') }}""") or {}
+TOT_O_RES = json.loads("""{{ QUESTION.allornothing | json_encode | e('py') }}""") not in (0, "0", False, None)
+PRECHECK = "{{ IS_PRECHECK }}" == "1"
+if isinstance(PROVES, dict):
+    PROVES = list(PROVES.values())
+if not isinstance(PARAMS, dict):
+    PARAMS = {}
+
+# El programa que corregeix porta les proves ocultes a dins. Abans d'executar res de l'alumne, s'esborra
+# el fitxer (i la còpia compilada que en fa Jobe) i es tanca la porta de /proc perquè no es pugui llegir.
+shutil.rmtree("__pycache__", ignore_errors=True)
+try:
+    os.remove(os.path.abspath(__file__))
+except OSError:
+    pass
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 0
+
+
+def acaba(fraccio, **camps):
+    """Torna el resultat a CodeRunner, sempre en JSON, i acaba."""
+    camps["fraction"] = max(0.0, min(1.0, fraccio))
+    print(json.dumps({k: v for k, v in camps.items() if v is not None}))
+    sys.exit(0)
+
+
+def avis(text):
+    return "<p>" + html.escape(text).replace("\n", "<br>") + "</p>"
+
+
+def sense_comentaris(codi, marca):
+    """Treu les línies de comentari, perquè no comptin com a codi."""
+    return "\n".join(x for x in codi.split("\n") if not x.lstrip().startswith(marca))
+
+
+def condicions(codi):
+    """Comprova els paràmetres «requereix» i «prohibeix»: {"expressió regular": "missatge"}."""
+    errors = []
+    for patro, missatge in (PARAMS.get("requereix") or {}).items():
+        if not re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    for patro, missatge in (PARAMS.get("prohibeix") or {}).items():
+        if re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    return errors
+
+
+def neteja(text):
+    """Els espais al final de línia i les línies buides del final no compten."""
+    return "\n".join(x.rstrip() for x in (text or "").replace("\r\n", "\n").rstrip().split("\n"))
+
+
+def executa(ordre, entrada, carpeta, limit, entorn=None):
+    """Executa una ordre a la carpeta donada. Torna (sortida, errors, codi)."""
+    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": carpeta, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TMPDIR": carpeta}
+    env.update(entorn or {})
+    try:
+        p = subprocess.run(ordre, input=(entrada or "").encode(), cwd=carpeta, env=env, timeout=limit,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        return p.stdout.decode("utf-8", "replace")[:20000], p.stderr.decode("utf-8", "replace")[:4000], p.returncode
+    except subprocess.TimeoutExpired:
+        return "", f"Temps esgotat: ha passat de {limit} segons.", 124
+
+
+def amagada(prova, be):
+    mostra = prova.get("display", "SHOW")
+    return mostra == "HIDE" or (mostra == "HIDE_IF_FAIL" and not be) or (mostra == "HIDE_IF_SUCCEED" and be)
+
+
+def corregeix(fa_prova):
+    """Passa totes les proves amb fa_prova(prova) -> (sortida, errors) i fa la taula."""
+    files, total, punts, ocultes = [["iscorrect", "Prova", "Entrada", "Esperat", "Obtingut", "ishidden"]], 0.0, 0.0, 0
+    tapa = False
+    for prova in PROVES:
+        sortida, errors = fa_prova(prova)
+        be = neteja(sortida) == neteja(prova.get("expected"))
+        obtingut = neteja(sortida)
+        if not be and errors.strip():
+            obtingut = (obtingut + "\n\n[errors]\n" + errors.strip()).strip()
+        oculta = amagada(prova, be) or tapa
+        if not be and str(prova.get("hiderestiffail", "0")) == "1":
+            tapa = True
+        pes = float(prova.get("mark") or 1)
+        total += pes
+        punts += pes if be else 0
+        ocultes += 1 if oculta and not be else 0
+        files.append([1 if be else 0, prova.get("testcode") or "", prova.get("stdin") or "", neteja(prova.get("expected")),
+                      obtingut, 1 if oculta else 0])
+    if not any(f[2] for f in files[1:]):      # sense entrada, sobra la columna
+        files = [f[:2] + f[3:] for f in files]
+    fraccio = punts / total if total else 0
+    if TOT_O_RES and fraccio < 1:
+        fraccio = 0.0
+    peu = avis("Falla alguna prova oculta: pensa en els casos que l'enunciat no posa d'exemple.") if ocultes else None
+    acaba(fraccio, testresults=files, epiloguehtml=peu, showdifferences=None)
+# --- Final de la part comuna ---
+
+
+import sqlite3, time
+from collections import Counter
+
+SOLUCIO = json.loads("""{{ QUESTION.answer | json_encode | e('py') }}""")
+MAX_FILES, LIMIT = 5000, 3
+BASES = [(n, open(n, encoding="utf-8").read()) for n in ("exemple.sql", "oculta.sql") if os.path.exists(n)]
+if not BASES:
+    acaba(0, prologuehtml=avis("Falta el fitxer exemple.sql. Avisa el docent."))
+NEGATS = {sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_PRAGMA}
+
+
+def instruccions(text):
+    """Separa les instruccions per «;», tenint en compte cometes, comentaris i disparadors."""
+    tros, llista = "", []
+    for part in re.split(r"(;)", text):
+        tros += part
+        if part == ";" and sqlite3.complete_statement(tros):
+            llista.append(tros)
+            tros = ""
+    llista.append(tros)
+    return [x for x in llista if re.sub(r"--[^\n]*|/\*.*?\*/|[\s;]", "", x, flags=re.S)]
+
+
+class Resultat:
+    def __init__(self, columnes, files):
+        self.columnes, self.files = columnes, files
+
+
+def normal(v):
+    if isinstance(v, float):
+        v = round(v, 4)
+        return int(v) if v == int(v) else v
+    return v
+
+
+def consulta(esquema, sql, resposta):
+    con = sqlite3.connect(":memory:", isolation_level=None)
+    con.executescript(esquema)
+    con.execute("PRAGMA foreign_keys = ON")
+    final = time.monotonic() + LIMIT
+    con.set_progress_handler(lambda: 1 if time.monotonic() > final else 0, 10000)
+    # Les dades binàries i els textos gegants tampoc no han de poder omplir la memòria.
+    con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
+    if resposta:
+        con.set_authorizer(lambda accio, a, b, c, d: sqlite3.SQLITE_DENY if accio in NEGATS else sqlite3.SQLITE_OK)
+    resultat = Resultat([], [])
+    for s in instruccions(sql):
+        cur = con.execute(s)
+        if cur.description:
+            files = cur.fetchmany(MAX_FILES + 1)
+            if len(files) > MAX_FILES:
+                raise ValueError(f"Surten més de {MAX_FILES} files. Falta alguna condició que relacioni les taules?")
+            resultat = Resultat([c[0] for c in cur.description], [tuple(normal(v) for v in f) for f in files])
+    if PARAMS.get("mira"):
+        cur = con.execute(PARAMS["mira"])
+        resultat = Resultat([c[0] for c in cur.description], [tuple(normal(v) for v in f) for f in cur.fetchall()])
+    return resultat
+
+
+def taula(r, maxim=15):
+    if not r.columnes:
+        return "<em>Cap resultat</em>"
+    cel = lambda v: "<em>NULL</em>" if v is None else html.escape(str(v))
+    cap = "".join(f"<th>{html.escape(c)}</th>" for c in r.columnes)
+    cos = "".join("<tr>" + "".join(f"<td>{cel(v)}</td>" for v in f) + "</tr>" for f in r.files[:maxim])
+    peu = f"<p>… {len(r.files)} files en total</p>" if len(r.files) > maxim else ""
+    return f'<table class="table table-sm table-bordered"><thead><tr>{cap}</tr></thead><tbody>{cos}</tbody></table>{peu}'
+
+
+def compara(bo, seu):
+    """Torna (nota, motiu)."""
+    mig = 0.5 if PARAMS.get("parcial") else 0.0
+    if len(bo.columnes) != len(seu.columnes):
+        return 0.0, f"S'esperaven {len(bo.columnes)} columnes i n'hi ha {len(seu.columnes)}."
+    if Counter(bo.files) != Counter(seu.files):
+        if len(bo.files) != len(seu.files):
+            return 0.0, f"S'esperaven {len(bo.files)} files i n'hi ha {len(seu.files)}."
+        return 0.0, "El nombre de files és bo, però els valors no."
+    if PARAMS.get("ordre") and bo.files != seu.files:
+        return mig, "Les files són bones, però no surten en l'ordre demanat."
+    if PARAMS.get("noms") and [c.lower() for c in bo.columnes] != [c.lower() for c in seu.columnes]:
+        return mig, "Les dades són bones, però els noms de les columnes no són els demanats."
+    return 1.0, "Correcte"
+
+
+falten = condicions(sense_comentaris(RESPOSTA, "--"))
+if falten:
+    acaba(0, prologuehtml=avis("\n".join(falten)))
+if not instruccions(RESPOSTA):
+    acaba(0, prologuehtml=avis("No hi ha cap instrucció SQL."))
+
+files, notes = [["iscorrect", "Base", "Esperat", "Obtingut", "Comentari"]], []
+for i, (nom, esquema) in enumerate(BASES):
+    visible = i == 0
+    try:
+        bo = consulta(esquema, SOLUCIO, False)
+    except Exception as e:
+        acaba(0, prologuehtml=avis("La solució del docent falla. Avisa'l."), instructorhtml=avis(f"{nom}: {e}"))
+    try:
+        seu = consulta(esquema, RESPOSTA, True)
+    except (sqlite3.Error, sqlite3.Warning, ValueError) as e:
+        text = str(e)
+        if text == "interrupted":
+            text = f"La consulta ha trigat més de {LIMIT} segons."
+        elif "not authorized" in text:
+            text = "Aquesta instrucció no està permesa a la pregunta."
+        acaba(0, prologuehtml=avis("La consulta dona un error:\n" + text))
+    if PRECHECK:
+        acaba(1, prologuehtml=avis("La consulta s'executa sense errors. Encara no s'ha comprovat el resultat."))
+    nota, motiu = compara(bo, seu)
+    notes.append(nota)
+    if visible:
+        files.append([1 if nota == 1 else 0, "D'exemple", taula(bo), taula(seu), motiu])
+    else:
+        files.append([1 if nota == 1 else 0, "Oculta", "<em>No es mostra</em>", "<em>No es mostra</em>",
+                      "Correcte" if nota == 1 else "Amb unes altres dades la consulta no dona el resultat correcte."])
+acaba(min(notes), testresults=files, columnformats=["%s", "%h", "%h", "%s"])
+]]></template>
+    <iscombinatortemplate>1</iscombinatortemplate>
+    <allowmultiplestdins>1</allowmultiplestdins>
+    <answer></answer>
+    <validateonsave>0</validateonsave>
+    <testsplitterre><![CDATA[|#<ab@17943918#@>#\n|ms]]></testsplitterre>
+    <language>python3</language>
+    <acelang>sql</acelang>
+    <sandbox></sandbox>
+    <grader>TemplateGrader</grader>
+    <cputimelimitsecs>20</cputimelimitsecs>
+    <memlimitmb>500</memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin>ace</uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <file name="exemple.sql" path="/" encoding="base64">LS0gZXNxdWVtYS5zcWwg4oCUIGJhc2UgZGUgZGFkZXMgZGUgbCdlbXByZXNhIGZpY3TDrWNpYSBlbXByZXNhLmxhYgotLSBFbCBtYXRlaXggZml0eGVyIGZ1bmNpb25hIGEgUG9zdGdyZVNRTCAxOCwgTWFyaWFEQiAxMS44IGkgU1FMaXRlLgpDUkVBVEUgVEFCTEUgZGVwYXJ0YW1lbnRzICgKICAgIGlkICAgICAgICAgIElOVEVHRVIgUFJJTUFSWSBLRVksCiAgICBub20gICAgICAgICBWQVJDSEFSKDQwKSAgTk9UIE5VTEwgVU5JUVVFLAogICAgcHJlc3N1cG9zdCAgTlVNRVJJQygxMCwyKSBOT1QgTlVMTCBDSEVDSyAocHJlc3N1cG9zdCA+PSAwKQopOwoKQ1JFQVRFIFRBQkxFIGVtcGxlYXRzICgKICAgIGlkICAgICAgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgbm9tICAgICAgICAgICAgIFZBUkNIQVIoNjApICBOT1QgTlVMTCwKICAgIHVzdWFyaSAgICAgICAgICBWQVJDSEFSKDMwKSAgTk9UIE5VTEwgVU5JUVVFLAogICAgZGVwYXJ0YW1lbnRfaWQgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgLS0gTlVMTDogZW5jYXJhIG5vIGVuIHTDqQogICAgY2FwX2lkICAgICAgICAgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgLS0gTlVMTDogbm8gdMOpIGNhcCBwZXIgc29icmUKICAgIHNvdSAgICAgICAgICAgICBOVU1FUklDKDgsMikgTk9UIE5VTEwgQ0hFQ0sgKHNvdSA+IDApLAogICAgZGF0YV9hbHRhICAgICAgIERBVEUgICAgICAgICBOT1QgTlVMTCwKICAgIEZPUkVJR04gS0VZIChkZXBhcnRhbWVudF9pZCkgUkVGRVJFTkNFUyBkZXBhcnRhbWVudHMgKGlkKSwKICAgIEZPUkVJR04gS0VZIChjYXBfaWQpIFJFRkVSRU5DRVMgZW1wbGVhdHMgKGlkKQopOwoKQ1JFQVRFIFRBQkxFIGVxdWlwcyAoCiAgICBpZCAgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgbm9tICAgICAgICAgVkFSQ0hBUigyMCkgTk9UIE5VTEwgVU5JUVVFLAogICAgdGlwdXMgICAgICAgVkFSQ0hBUigyMCkgTk9UIE5VTEwgQ0hFQ0sgKHRpcHVzIElOICgncG9ydGF0aWwnLCAnc29icmV0YXVsYScsICdzZXJ2aWRvcicpKSwKICAgIGVtcGxlYXRfaWQgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgICAgIC0tIE5VTEw6IG5vIMOpcyBkZSBuaW5nw7oKICAgIEZPUkVJR04gS0VZIChlbXBsZWF0X2lkKSBSRUZFUkVOQ0VTIGVtcGxlYXRzIChpZCkKKTsKCkNSRUFURSBUQUJMRSB0aXF1ZXRzICgKICAgIGlkICAgICAgICAgIElOVEVHRVIgUFJJTUFSWSBLRVksCiAgICBlbXBsZWF0X2lkICBJTlRFR0VSICAgICAgTk9UIE5VTEwsCiAgICBhc3N1bXB0ZSAgICBWQVJDSEFSKDgwKSAgTk9UIE5VTEwsCiAgICBwcmlvcml0YXQgICBJTlRFR0VSICAgICAgTk9UIE5VTEwgQ0hFQ0sgKHByaW9yaXRhdCBCRVRXRUVOIDEgQU5EIDUpLAogICAgZXN0YXQgICAgICAgVkFSQ0hBUigxMCkgIE5PVCBOVUxMIENIRUNLIChlc3RhdCBJTiAoJ29iZXJ0JywgJ2VuX2N1cnMnLCAndGFuY2F0JykpLAogICAgY3JlYXRfZWwgICAgVElNRVNUQU1QICAgIE5PVCBOVUxMLAogICAgdGFuY2F0X2VsICAgVElNRVNUQU1QICAgIE5VTEwsCiAgICBGT1JFSUdOIEtFWSAoZW1wbGVhdF9pZCkgUkVGRVJFTkNFUyBlbXBsZWF0cyAoaWQpCik7CgpDUkVBVEUgVEFCTEUgYWNjZXNzb3MgKAogICAgaWQgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgdXN1YXJpICAgICBWQVJDSEFSKDMwKSBOT1QgTlVMTCwgICAgICAgICAgICAgICAgLS0gZWwgcXVlIHMnaGEgZXNjcml0OiBwb3Qgbm8gZXhpc3RpcgogICAgaXAgICAgICAgICBWQVJDSEFSKDQ1KSBOT1QgTlVMTCwKICAgIG1vbWVudCAgICAgVElNRVNUQU1QICAgTk9UIE5VTEwsCiAgICByZXN1bHRhdCAgIFZBUkNIQVIoNSkgIE5PVCBOVUxMIENIRUNLIChyZXN1bHRhdCBJTiAoJ29rJywgJ2Vycm9yJykpCik7CgotLSBkYWRlcy5zcWwg4oCUIGRhZGVzIGludmVudGFkZXMuIExlcyBhZHJlY2VzIHPDs24gZGUgcmFuZ3MgcmVzZXJ2YXRzIHBlciBhIGRvY3VtZW50YWNpw7MuCklOU0VSVCBJTlRPIGRlcGFydGFtZW50cyAoaWQsIG5vbSwgcHJlc3N1cG9zdCkgVkFMVUVTCiAgICAoMSwgJ0RpcmVjY2nDsycsIDkwMDAwKSwgKDIsICdTaXN0ZW1lcycsIDYwMDAwKSwgKDMsICdWZW5kZXMnLCA0NTAwMCksICg0LCAnU3Vwb3J0JywgMzAwMDApLCAoNSwgJ1JlY2VyY2EnLCAyMDAwMCk7CgpJTlNFUlQgSU5UTyBlbXBsZWF0cyAoaWQsIG5vbSwgdXN1YXJpLCBkZXBhcnRhbWVudF9pZCwgY2FwX2lkLCBzb3UsIGRhdGFfYWx0YSkgVkFMVUVTCiAgICAoMSwgICdNYXJ0YSBSb2NhJywgICAgJ21hcnRhLnJvY2EnLCAgMSwgICAgTlVMTCwgNDIwMCwgJzIwMTUtMDMtMDEnKSwKICAgICgyLCAgJ0FubmEgUHVpZycsICAgICAnYW5uYS5wdWlnJywgICAyLCAgICAxLCAgICAzMTAwLCAnMjAxNy0wOS0xNScpLAogICAgKDMsICAnSm9hbiBTZXJyYScsICAgICdqb2FuLnNlcnJhJywgIDMsICAgIDEsICAgIDI5MDAsICcyMDE4LTAxLTEwJyksCiAgICAoNCwgICdQZXJlIFZpbGEnLCAgICAgJ3BlcmUudmlsYScsICAgNCwgICAgMiwgICAgMjEwMCwgJzIwMTktMDYtMDMnKSwKICAgICg1LCAgJ07DunJpYSBTYWxhJywgICAgJ251cmlhLnNhbGEnLCAgMiwgICAgMiwgICAgMjYwMCwgJzIwMjAtMDItMTcnKSwKICAgICg2LCAgJ0xsdcOtcyBHaWwnLCAgICAgJ2xsdWlzLmdpbCcsICAgMywgICAgMywgICAgMjAwMCwgJzIwMjEtMTEtMDInKSwKICAgICg3LCAgJ0Fpc2hhIEJlbmFsaScsICAnYWlzaGEuYmVuYWxpJywgMiwgICAyLCAgICAyNjAwLCAnMjAyMi0wNC0yNScpLAogICAgKDgsICAnT3Jpb2wgTWFzJywgICAgICdvcmlvbC5tYXMnLCAgIDQsICAgIDQsICAgIDE3NTAsICcyMDIzLTA5LTExJyksCiAgICAoOSwgICdDbGFyYSBGb250JywgICAgJ2NsYXJhLmZvbnQnLCAgMywgICAgMywgICAgMjAwMCwgJzIwMjQtMDEtMDgnKSwKICAgICgxMCwgJ0lrZXIgU290bycsICAgICAnaWtlci5zb3RvJywgICBOVUxMLCAxLCAgICAxNTAwLCAnMjAyNi0xMC0wMScpOwoKSU5TRVJUIElOVE8gZXF1aXBzIChpZCwgbm9tLCB0aXB1cywgZW1wbGVhdF9pZCkgVkFMVUVTCiAgICAoMSwgJ1BULTAwMScsICdwb3J0YXRpbCcsIDEpLCAoMiwgJ1BULTAwMicsICdwb3J0YXRpbCcsIDIpLCAoMywgJ1BULTAwMycsICdwb3J0YXRpbCcsIDMpLCAoNCwgJ1NCLTAwNCcsICdzb2JyZXRhdWxhJywgNCksCiAgICAoNSwgJ1NCLTAwNScsICdzb2JyZXRhdWxhJywgNSksICg2LCAnUFQtMDA2JywgJ3BvcnRhdGlsJywgMiksICg3LCAnU1JWLURDMDEnLCAnc2Vydmlkb3InLCBOVUxMKSwgKDgsICdTUlYtQkQwMScsICdzZXJ2aWRvcicsIE5VTEwpOwoKSU5TRVJUIElOVE8gdGlxdWV0cyAoaWQsIGVtcGxlYXRfaWQsIGFzc3VtcHRlLCBwcmlvcml0YXQsIGVzdGF0LCBjcmVhdF9lbCwgdGFuY2F0X2VsKSBWQUxVRVMKICAgICgxLCAgMywgJ05vIHZhIGxhIGltcHJlc3NvcmEnLCAgICAgICAgICAgMywgJ3RhbmNhdCcsICAnMjAyNi0xMS0wMiAwOToxMDowMCcsICcyMDI2LTExLTAyIDExOjQwOjAwJyksCiAgICAoMiwgIDYsICdDb250cmFzZW55YSBjYWR1Y2FkYScsICAgICAgICAgIDIsICd0YW5jYXQnLCAgJzIwMjYtMTEtMDMgMDg6MDU6MDAnLCAnMjAyNi0xMS0wMyAwODoyMDowMCcpLAogICAgKDMsICA5LCAnRWwgcG9ydMOgdGlsIG5vIGFycmVuY2EnLCAgICAgICAgNSwgJ3RhbmNhdCcsICAnMjAyNi0xMS0wOSAxMDowMDowMCcsICcyMDI2LTExLTExIDEwOjAwOjAwJyksCiAgICAoNCwgIDMsICdDb3JyZXUgc29zcGl0w7NzIGFtYiBhZGp1bnQnLCAgICA1LCAndGFuY2F0JywgICcyMDI2LTExLTE2IDEyOjMwOjAwJywgJzIwMjYtMTEtMTYgMTI6NTU6MDAnKSwKICAgICg1LCAgMSwgJ0FjY8OpcyBhIGxhIGNhcnBldGEgZGUgdmVuZGVzJywgIDMsICdlbl9jdXJzJywgJzIwMjYtMTItMDEgMDk6MDA6MDAnLCBOVUxMKSwKICAgICg2LCAgOCwgJ1JhdG9sw60gbm91JywgICAgICAgICAgICAgICAgICAgIDEsICdvYmVydCcsICAgJzIwMjYtMTItMDIgMTU6NDU6MDAnLCBOVUxMKSwKICAgICg3LCAgNiwgJ0xhIFZQTiBlcyB0YWxsYScsICAgICAgICAgICAgICAgNCwgJ2VuX2N1cnMnLCAnMjAyNi0xMi0xMCAxODoyMDowMCcsIE5VTEwpLAogICAgKDgsICA0LCAnQWN0dWFsaXR6YXIgZWwgcHJvZ3JhbWEgZGUgVFBWJywgMiwgJ29iZXJ0JywgICcyMDI2LTEyLTE0IDEwOjEwOjAwJywgTlVMTCksCiAgICAoOSwgIDMsICdObyBwdWMgZW50cmFyIGEgbCcnRVJQJywgICAgICAgIDQsICdvYmVydCcsICAgJzIwMjYtMTItMTcgMDg6MDI6MDAnLCBOVUxMKTsKCklOU0VSVCBJTlRPIGFjY2Vzc29zIChpZCwgdXN1YXJpLCBpcCwgbW9tZW50LCByZXN1bHRhdCkgVkFMVUVTCiAgICAoMSwgICdhbm5hLnB1aWcnLCAgICAgJzE5Mi4xNjguMTUwLjIxJywgJzIwMjYtMTItMTggMDg6MDE6MTAnLCAnb2snKSwKICAgICgyLCAgJ2pvYW4uc2VycmEnLCAgICAnMTkyLjE2OC4xNTAuMzMnLCAnMjAyNi0xMi0xOCAwODowMzo0MicsICdlcnJvcicpLAogICAgKDMsICAnam9hbi5zZXJyYScsICAgICcxOTIuMTY4LjE1MC4zMycsICcyMDI2LTEyLTE4IDA4OjAzOjU1JywgJ29rJyksCiAgICAoNCwgICdhZG1pbmlzdHJhZG9yJywgJzIwMy4wLjExMy41MCcsICAgJzIwMjYtMTItMTggMjM6MTA6MDEnLCAnZXJyb3InKSwKICAgICg1LCAgJ2FkbWluJywgICAgICAgICAnMjAzLjAuMTEzLjUwJywgICAnMjAyNi0xMi0xOCAyMzoxMDowNCcsICdlcnJvcicpLAogICAgKDYsICAncm9vdCcsICAgICAgICAgICcyMDMuMC4xMTMuNTAnLCAgICcyMDI2LTEyLTE4IDIzOjEwOjA3JywgJ2Vycm9yJyksCiAgICAoNywgICdhbm5hLnB1aWcnLCAgICAgJzIwMy4wLjExMy41MCcsICAgJzIwMjYtMTItMTggMjM6MTA6MTInLCAnZXJyb3InKSwKICAgICg4LCAgJ2pvYW4uc2VycmEnLCAgICAnMjAzLjAuMTEzLjUwJywgICAnMjAyNi0xMi0xOCAyMzoxMDoxNScsICdlcnJvcicpLAogICAgKDksICAnam9hbi5zZXJyYScsICAgICcyMDMuMC4xMTMuNTAnLCAgICcyMDI2LTEyLTE4IDIzOjEwOjE5JywgJ2Vycm9yJyksCiAgICAoMTAsICdqb2FuLnNlcnJhJywgICAgJzIwMy4wLjExMy41MCcsICAgJzIwMjYtMTItMTggMjM6MTA6MjYnLCAnb2snKSwKICAgICgxMSwgJ2NsYXJhLmZvbnQnLCAgICAnMTk4LjUxLjEwMC43JywgICAnMjAyNi0xMi0xOSAwNzo1NTowMCcsICdlcnJvcicpLAogICAgKDEyLCAnY2xhcmEuZm9udCcsICAgICcxOTguNTEuMTAwLjcnLCAgICcyMDI2LTEyLTE5IDA3OjU1OjMwJywgJ29rJyk7Cg==</file>
+      <file name="oculta.sql" path="/" encoding="base64">LS0gZXNxdWVtYS5zcWwg4oCUIGJhc2UgZGUgZGFkZXMgZGUgbCdlbXByZXNhIGZpY3TDrWNpYSBlbXByZXNhLmxhYgotLSBFbCBtYXRlaXggZml0eGVyIGZ1bmNpb25hIGEgUG9zdGdyZVNRTCAxOCwgTWFyaWFEQiAxMS44IGkgU1FMaXRlLgpDUkVBVEUgVEFCTEUgZGVwYXJ0YW1lbnRzICgKICAgIGlkICAgICAgICAgIElOVEVHRVIgUFJJTUFSWSBLRVksCiAgICBub20gICAgICAgICBWQVJDSEFSKDQwKSAgTk9UIE5VTEwgVU5JUVVFLAogICAgcHJlc3N1cG9zdCAgTlVNRVJJQygxMCwyKSBOT1QgTlVMTCBDSEVDSyAocHJlc3N1cG9zdCA+PSAwKQopOwoKQ1JFQVRFIFRBQkxFIGVtcGxlYXRzICgKICAgIGlkICAgICAgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgbm9tICAgICAgICAgICAgIFZBUkNIQVIoNjApICBOT1QgTlVMTCwKICAgIHVzdWFyaSAgICAgICAgICBWQVJDSEFSKDMwKSAgTk9UIE5VTEwgVU5JUVVFLAogICAgZGVwYXJ0YW1lbnRfaWQgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgLS0gTlVMTDogZW5jYXJhIG5vIGVuIHTDqQogICAgY2FwX2lkICAgICAgICAgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgLS0gTlVMTDogbm8gdMOpIGNhcCBwZXIgc29icmUKICAgIHNvdSAgICAgICAgICAgICBOVU1FUklDKDgsMikgTk9UIE5VTEwgQ0hFQ0sgKHNvdSA+IDApLAogICAgZGF0YV9hbHRhICAgICAgIERBVEUgICAgICAgICBOT1QgTlVMTCwKICAgIEZPUkVJR04gS0VZIChkZXBhcnRhbWVudF9pZCkgUkVGRVJFTkNFUyBkZXBhcnRhbWVudHMgKGlkKSwKICAgIEZPUkVJR04gS0VZIChjYXBfaWQpIFJFRkVSRU5DRVMgZW1wbGVhdHMgKGlkKQopOwoKQ1JFQVRFIFRBQkxFIGVxdWlwcyAoCiAgICBpZCAgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgbm9tICAgICAgICAgVkFSQ0hBUigyMCkgTk9UIE5VTEwgVU5JUVVFLAogICAgdGlwdXMgICAgICAgVkFSQ0hBUigyMCkgTk9UIE5VTEwgQ0hFQ0sgKHRpcHVzIElOICgncG9ydGF0aWwnLCAnc29icmV0YXVsYScsICdzZXJ2aWRvcicpKSwKICAgIGVtcGxlYXRfaWQgIElOVEVHRVIsICAgICAgICAgICAgICAgICAgICAgICAgICAgIC0tIE5VTEw6IG5vIMOpcyBkZSBuaW5nw7oKICAgIEZPUkVJR04gS0VZIChlbXBsZWF0X2lkKSBSRUZFUkVOQ0VTIGVtcGxlYXRzIChpZCkKKTsKCkNSRUFURSBUQUJMRSB0aXF1ZXRzICgKICAgIGlkICAgICAgICAgIElOVEVHRVIgUFJJTUFSWSBLRVksCiAgICBlbXBsZWF0X2lkICBJTlRFR0VSICAgICAgTk9UIE5VTEwsCiAgICBhc3N1bXB0ZSAgICBWQVJDSEFSKDgwKSAgTk9UIE5VTEwsCiAgICBwcmlvcml0YXQgICBJTlRFR0VSICAgICAgTk9UIE5VTEwgQ0hFQ0sgKHByaW9yaXRhdCBCRVRXRUVOIDEgQU5EIDUpLAogICAgZXN0YXQgICAgICAgVkFSQ0hBUigxMCkgIE5PVCBOVUxMIENIRUNLIChlc3RhdCBJTiAoJ29iZXJ0JywgJ2VuX2N1cnMnLCAndGFuY2F0JykpLAogICAgY3JlYXRfZWwgICAgVElNRVNUQU1QICAgIE5PVCBOVUxMLAogICAgdGFuY2F0X2VsICAgVElNRVNUQU1QICAgIE5VTEwsCiAgICBGT1JFSUdOIEtFWSAoZW1wbGVhdF9pZCkgUkVGRVJFTkNFUyBlbXBsZWF0cyAoaWQpCik7CgpDUkVBVEUgVEFCTEUgYWNjZXNzb3MgKAogICAgaWQgICAgICAgICBJTlRFR0VSIFBSSU1BUlkgS0VZLAogICAgdXN1YXJpICAgICBWQVJDSEFSKDMwKSBOT1QgTlVMTCwgICAgICAgICAgICAgICAgLS0gZWwgcXVlIHMnaGEgZXNjcml0OiBwb3Qgbm8gZXhpc3RpcgogICAgaXAgICAgICAgICBWQVJDSEFSKDQ1KSBOT1QgTlVMTCwKICAgIG1vbWVudCAgICAgVElNRVNUQU1QICAgTk9UIE5VTEwsCiAgICByZXN1bHRhdCAgIFZBUkNIQVIoNSkgIE5PVCBOVUxMIENIRUNLIChyZXN1bHRhdCBJTiAoJ29rJywgJ2Vycm9yJykpCik7CgpJTlNFUlQgSU5UTyBkZXBhcnRhbWVudHMgKGlkLCBub20sIHByZXNzdXBvc3QpIFZBTFVFUwogICAgKDEsICdRdWFsaXRhdCcsIDI5MDAwKSwKICAgICgyLCAnTG9nw61zdGljYScsIDE5MDAwKSwKICAgICgzLCAnU2lzdGVtZXMnLCA1NDAwMCksCiAgICAoNCwgJ0ZpbmFuY2VzJywgNjQwMDApLAogICAgKDUsICdNw6BycXVldGluZycsIDI1MDAwKTsKCklOU0VSVCBJTlRPIGVtcGxlYXRzIChpZCwgbm9tLCB1c3VhcmksIGRlcGFydGFtZW50X2lkLCBjYXBfaWQsIHNvdSwgZGF0YV9hbHRhKSBWQUxVRVMKICAgICgxLCAnTWFyYyBDYW1wcycsICdtYXJjLmNhbXBzJywgMSwgTlVMTCwgMjAwMCwgJzIwMjAtMDYtMDMnKSwKICAgICgyLCAnUGF1IE8nJ0Nvbm5vcicsICdwYXUub2Nvbm5vcicsIDMsIDEsIDE5NTAsICcyMDI0LTA1LTI1JyksCiAgICAoMywgJ09tYXIgUml1cycsICdvbWFyLnJpdXMnLCA0LCAyLCAyMzUwLCAnMjAyNi0wNi0xMycpLAogICAgKDQsICdDYXJsYSBSaWJhJywgJ2NhcmxhLnJpYmEnLCAzLCAyLCAyOTUwLCAnMjAxOS0wNS0xMScpLAogICAgKDUsICdIdWdvIEhhZGRhZCcsICdodWdvLmhhZGRhZCcsIDEsIDQsIDI5NTAsICcyMDE5LTA1LTI2JyksCiAgICAoNiwgJ0ZhdG91IFJpYmEnLCAnZmF0b3UucmliYScsIDQsIDEsIDE1MDAsICcyMDE4LTEwLTA4JyksCiAgICAoNywgJ0lyZW5lIEJvc2NoJywgJ2lyZW5lLmJvc2NoJywgMiwgMiwgMjU1MCwgJzIwMjMtMDctMDMnKSwKICAgICg4LCAnTWlyZWlhIENoZW4nLCAnbWlyZWlhLmNoZW4nLCAyLCA0LCAxNjUwLCAnMjAyNC0wNi0wNicpLAogICAgKDksICdKYW5hIFBvbnMnLCAnamFuYS5wb25zJywgNCwgMSwgMjYwMCwgJzIwMTctMTAtMTcnKSwKICAgICgxMCwgJ0xhaWEgQ2hlbicsICdsYWlhLmNoZW4nLCBOVUxMLCA1LCAyMTAwLCAnMjAyNS0wOC0yNCcpLAogICAgKDExLCAnSsO6bGlhIFJpdXMnLCAnanVsaWEucml1cycsIE5VTEwsIDEsIDI1NTAsICcyMDE5LTEyLTE5Jyk7CgpJTlNFUlQgSU5UTyBlcXVpcHMgKGlkLCBub20sIHRpcHVzLCBlbXBsZWF0X2lkKSBWQUxVRVMKICAgICgxLCAnRVEtMDAxJywgJ3NvYnJldGF1bGEnLCAzKSwKICAgICgyLCAnRVEtMDAyJywgJ3BvcnRhdGlsJywgMyksCiAgICAoMywgJ0VRLTAwMycsICdwb3J0YXRpbCcsIDkpLAogICAgKDQsICdFUS0wMDQnLCAncG9ydGF0aWwnLCA3KSwKICAgICg1LCAnRVEtMDA1JywgJ3BvcnRhdGlsJywgMTApLAogICAgKDYsICdFUS0wMDYnLCAnc29icmV0YXVsYScsIDcpLAogICAgKDcsICdFUS0wMDcnLCAnc29icmV0YXVsYScsIDMpLAogICAgKDgsICdTUlYtMDEnLCAnc2Vydmlkb3InLCBOVUxMKTsKCklOU0VSVCBJTlRPIHRpcXVldHMgKGlkLCBlbXBsZWF0X2lkLCBhc3N1bXB0ZSwgcHJpb3JpdGF0LCBlc3RhdCwgY3JlYXRfZWwsIHRhbmNhdF9lbCkgVkFMVUVTCiAgICAoMSwgMiwgJ05vIHZhIGVsIFdpLUZpJywgNSwgJ3RhbmNhdCcsICcyMDI2LTEwLTE1IDE0OjI0OjAwJywgJzIwMjYtMTAtMTYgMTk6MDc6MDAnKSwKICAgICgyLCAxLCAnQWx0YSBkJyd1c3VhcmknLCA1LCAnZW5fY3VycycsICcyMDI2LTExLTIwIDAzOjMwOjAwJywgTlVMTCksCiAgICAoMywgMSwgJ05vIHZhIGVsIFdpLUZpJywgMiwgJ3RhbmNhdCcsICcyMDI2LTEwLTEzIDIxOjQyOjAwJywgJzIwMjYtMTAtMTYgMTA6Mzg6MDAnKSwKICAgICg0LCAyLCAnQWx0YSBkJyd1c3VhcmknLCAxLCAnb2JlcnQnLCAnMjAyNi0xMS0yMCAwMzo1NzowMCcsIE5VTEwpLAogICAgKDUsIDEsICdQYW50YWxsYSBuZWdyYScsIDMsICdvYmVydCcsICcyMDI2LTExLTExIDA3OjQwOjAwJywgTlVMTCksCiAgICAoNiwgNywgJ05vIHZhIGVsIFdpLUZpJywgMywgJ3RhbmNhdCcsICcyMDI2LTEwLTI3IDA1OjM0OjAwJywgJzIwMjYtMTAtMzAgMTU6NTA6MDAnKSwKICAgICg3LCA1LCAnQ29ycmV1IHNvc3BpdMOzcycsIDQsICd0YW5jYXQnLCAnMjAyNi0xMi0wNSAyMjoxMTowMCcsICcyMDI2LTEyLTA3IDE0OjE5OjAwJyksCiAgICAoOCwgMiwgJ1BhbnRhbGxhIG5lZ3JhJywgNSwgJ2VuX2N1cnMnLCAnMjAyNi0xMC0wNyAwNDozNDowMCcsIE5VTEwpLAogICAgKDksIDQsICdDYW52aSBkZSB0w7JuZXInLCA0LCAnb2JlcnQnLCAnMjAyNi0xMC0yOSAxNToyNDowMCcsIE5VTEwpLAogICAgKDEwLCAxLCAnRGlzYyBwbGUnLCAzLCAndGFuY2F0JywgJzIwMjYtMTEtMjIgMDk6MzE6MDAnLCAnMjAyNi0xMS0yMyAwODoyNjowMCcpLAogICAgKDExLCA2LCAnQ29ycmV1IHNvc3BpdMOzcycsIDQsICd0YW5jYXQnLCAnMjAyNi0xMS0yOCAxNDozNDowMCcsICcyMDI2LTExLTI5IDA5OjMzOjAwJyksCiAgICAoMTIsIDIsICdBbHRhIGQnJ3VzdWFyaScsIDMsICdvYmVydCcsICcyMDI2LTExLTExIDE0OjUwOjAwJywgTlVMTCksCiAgICAoMTMsIDksICdDYW52aSBkZSB0w7JuZXInLCAzLCAnZW5fY3VycycsICcyMDI2LTEwLTIyIDA5OjA1OjAwJywgTlVMTCksCiAgICAoMTQsIDUsICdEaXNjIHBsZScsIDQsICdlbl9jdXJzJywgJzIwMjYtMTAtMzEgMDI6MDc6MDAnLCBOVUxMKSwKICAgICgxNSwgOCwgJ0Rpc2MgcGxlJywgMywgJ29iZXJ0JywgJzIwMjYtMTEtMDUgMDg6MDU6MDAnLCBOVUxMKSwKICAgICgxNiwgMiwgJ0Rpc2MgcGxlJywgMywgJ3RhbmNhdCcsICcyMDI2LTExLTIwIDA2OjQ4OjAwJywgJzIwMjYtMTEtMjAgMTM6MzE6MDAnKSwKICAgICgxNywgNiwgJ05vIHZhIGVsIFdpLUZpJywgMiwgJ29iZXJ0JywgJzIwMjYtMTAtMzAgMTI6MTA6MDAnLCBOVUxMKSwKICAgICgxOCwgNCwgJ0NvcnJldSBzb3NwaXTDs3MnLCAyLCAnZW5fY3VycycsICcyMDI2LTEwLTI5IDE0OjUwOjAwJywgTlVMTCksCiAgICAoMTksIDksICdEaXNjIHBsZScsIDEsICdvYmVydCcsICcyMDI2LTEyLTA0IDA4OjQxOjAwJywgTlVMTCk7CgpJTlNFUlQgSU5UTyBhY2Nlc3NvcyAoaWQsIHVzdWFyaSwgaXAsIG1vbWVudCwgcmVzdWx0YXQpIFZBTFVFUwogICAgKDEsICdqYW5hLnBvbnMnLCAnMjAzLjAuMTEzLjknLCAnMjAyNi0xMi0xOCAwODowODoxMicsICdvaycpLAogICAgKDIsICdqYW5hLnBvbnMnLCAnMTkyLjE2OC4xNTAuMjInLCAnMjAyNi0xMi0xOCAwODoyMToxOScsICdvaycpLAogICAgKDMsICdqYW5hLnBvbnMnLCAnMTkyLjE2OC4xNTAuMjYnLCAnMjAyNi0xMi0xOCAwODoyNDozMycsICdvaycpLAogICAgKDQsICdyb290JywgJzE5Mi4xNjguMTUwLjIzJywgJzIwMjYtMTItMTggMDg6MzQ6MDknLCAnb2snKSwKICAgICg1LCAnY2FybGEucmliYScsICcyMDMuMC4xMTMuOScsICcyMDI2LTEyLTE4IDA4OjM4OjU3JywgJ2Vycm9yJyksCiAgICAoNiwgJ2lyZW5lLmJvc2NoJywgJzE5Mi4xNjguMTUwLjI0JywgJzIwMjYtMTItMTggMDg6NDU6MzUnLCAnb2snKSwKICAgICg3LCAnaHVnby5oYWRkYWQnLCAnMTkyLjE2OC4xNTAuMjcnLCAnMjAyNi0xMi0xOCAwODo1NDowMCcsICdvaycpLAogICAgKDgsICdyb290JywgJzE5Mi4xNjguMTUwLjI3JywgJzIwMjYtMTItMTggMDg6NTQ6NTcnLCAnb2snKSwKICAgICg5LCAncm9vdCcsICcxOTIuMTY4LjE1MC4yOCcsICcyMDI2LTEyLTE4IDA5OjA0OjE3JywgJ29rJyksCiAgICAoMTAsICdwYXUub2Nvbm5vcicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMDk6MTY6NTAnLCAnb2snKSwKICAgICgxMSwgJ2p1bGlhLnJpdXMnLCAnMTkyLjE2OC4xNTAuMjQnLCAnMjAyNi0xMi0xOCAwOToyODo1OCcsICdvaycpLAogICAgKDEyLCAnb21hci5yaXVzJywgJzE5Mi4xNjguMTUwLjI3JywgJzIwMjYtMTItMTggMDk6NDE6MjUnLCAnb2snKSwKICAgICgxMywgJ2p1bGlhLnJpdXMnLCAnMTkyLjE2OC4xNTAuMjInLCAnMjAyNi0xMi0xOCAwOTo0Njo1NycsICdvaycpLAogICAgKDE0LCAnaXJlbmUuYm9zY2gnLCAnMTk4LjUxLjEwMC40NCcsICcyMDI2LTEyLTE4IDA5OjQ3OjIzJywgJ2Vycm9yJyksCiAgICAoMTUsICdjYXJsYS5yaWJhJywgJzE5Mi4xNjguMTUwLjI3JywgJzIwMjYtMTItMTggMDk6NTM6MjUnLCAnb2snKSwKICAgICgxNiwgJ21pcmVpYS5jaGVuJywgJzE5Mi4xNjguMTUwLjI1JywgJzIwMjYtMTItMTggMDk6NTY6MTcnLCAnb2snKSwKICAgICgxNywgJ2NhcmxhLnJpYmEnLCAnMTkyLjE2OC4xNTAuMjknLCAnMjAyNi0xMi0xOCAxMDoxMDowNCcsICdvaycpLAogICAgKDE4LCAnamFuYS5wb25zJywgJzE5OC41MS4xMDAuNDQnLCAnMjAyNi0xMi0xOCAxMDoxNjowOScsICdlcnJvcicpLAogICAgKDE5LCAnbWFyYy5jYW1wcycsICcxOTIuMTY4LjE1MC4yNCcsICcyMDI2LTEyLTE4IDEwOjI1OjMyJywgJ29rJyksCiAgICAoMjAsICdtaXJlaWEuY2hlbicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMTA6Mzg6NDgnLCAnZXJyb3InKSwKICAgICgyMSwgJ2h1Z28uaGFkZGFkJywgJzIwMy4wLjExMy45JywgJzIwMjYtMTItMTggMTA6NDQ6MjcnLCAnZXJyb3InKSwKICAgICgyMiwgJ3Jvb3QnLCAnMTkyLjE2OC4xNTAuMjEnLCAnMjAyNi0xMi0xOCAxMDo1Njo0MycsICdvaycpLAogICAgKDIzLCAnbGFpYS5jaGVuJywgJzIwMy4wLjExMy45JywgJzIwMjYtMTItMTggMTE6MDA6NTknLCAnb2snKSwKICAgICgyNCwgJ2xhaWEuY2hlbicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMTE6MDQ6MzcnLCAnZXJyb3InKSwKICAgICgyNSwgJ2xhaWEuY2hlbicsICcxOTIuMTY4LjE1MC4yOScsICcyMDI2LTEyLTE4IDExOjE0OjE0JywgJ29rJyksCiAgICAoMjYsICdyb290JywgJzE5Mi4xNjguMTUwLjIxJywgJzIwMjYtMTItMTggMTE6MjI6MTQnLCAnb2snKSwKICAgICgyNywgJ2NhcmxhLnJpYmEnLCAnMTk4LjUxLjEwMC40NCcsICcyMDI2LTEyLTE4IDExOjMzOjU0JywgJ2Vycm9yJyksCiAgICAoMjgsICdyb290JywgJzE5Mi4xNjguMTUwLjIzJywgJzIwMjYtMTItMTggMTE6NDM6MDUnLCAnb2snKSwKICAgICgyOSwgJ2xhaWEuY2hlbicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMTE6NTQ6NDYnLCAnZXJyb3InKSwKICAgICgzMCwgJ2p1bGlhLnJpdXMnLCAnMjAzLjAuMTEzLjknLCAnMjAyNi0xMi0xOCAxMjowMToyNCcsICdlcnJvcicpLAogICAgKDMxLCAnb21hci5yaXVzJywgJzE5Mi4xNjguMTUwLjIyJywgJzIwMjYtMTItMTggMTI6MDM6MjEnLCAnb2snKSwKICAgICgzMiwgJ2xhaWEuY2hlbicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMTI6MTY6MzQnLCAnZXJyb3InKSwKICAgICgzMywgJ2xhaWEuY2hlbicsICcxOTguNTEuMTAwLjQ0JywgJzIwMjYtMTItMTggMTI6MjA6MjQnLCAnb2snKSwKICAgICgzNCwgJ29tYXIucml1cycsICcxOTIuMTY4LjE1MC4yNicsICcyMDI2LTEyLTE4IDEyOjI4OjU2JywgJ29rJyksCiAgICAoMzUsICdjYXJsYS5yaWJhJywgJzE5OC41MS4xMDAuNDQnLCAnMjAyNi0xMi0xOCAxMjozMzowMCcsICdlcnJvcicpLAogICAgKDM2LCAnbWlyZWlhLmNoZW4nLCAnMTkyLjE2OC4xNTAuMjYnLCAnMjAyNi0xMi0xOCAxMjo0NTowMycsICdvaycpLAogICAgKDM3LCAncGF1Lm9jb25ub3InLCAnMTkyLjE2OC4xNTAuMjknLCAnMjAyNi0xMi0xOCAxMjo0NjoyNCcsICdvaycpLAogICAgKDM4LCAnbGFpYS5jaGVuJywgJzIwMy4wLjExMy45JywgJzIwMjYtMTItMTggMTI6NTM6NTQnLCAnZXJyb3InKSwKICAgICgzOSwgJ21hcmMuY2FtcHMnLCAnMTk4LjUxLjEwMC40NCcsICcyMDI2LTEyLTE4IDEzOjA2OjQyJywgJ2Vycm9yJyksCiAgICAoNDAsICdpcmVuZS5ib3NjaCcsICcxOTIuMTY4LjE1MC4yNScsICcyMDI2LTEyLTE4IDEzOjEwOjA5JywgJ29rJyk7Cgo=</file>
+    </testcases>
+  </question>
+  <question type="coderunner">
+    <name><text>PROTOTYPE_powershell_docent</text></name>
+    <questiontext format="html"><text><![CDATA[<p><strong>PowerShell 7: script, funció o ordre</strong></p><pre>Tipus «powershell_docent»: un script, una funció o una ordre de PowerShell 7.
+
+Igual que «bash_docent», amb pwsh: Extra prepara la carpeta, Codi de prova és PowerShell (si és buit,
+«./resposta.ps1»). Cal tenir pwsh instal·lat al Jobe.
+</pre>]]></text></questiontext>
+    <generalfeedback format="html"><text></text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <coderunnertype>powershell_docent</coderunnertype>
+    <prototypetype>2</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0, 10, 20, ...</penaltyregime>
+    <precheck>1</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>12</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace>1</useace>
+    <resultcolumns></resultcolumns>
+    <template><![CDATA["""Tipus «powershell_docent»: un script, una funció o una ordre de PowerShell 7.
+
+Igual que «bash_docent», amb pwsh: Extra prepara la carpeta, Codi de prova és PowerShell (si és buit,
+«./resposta.ps1»). Cal tenir pwsh instal·lat al Jobe.
+"""
+# --- Part comuna: dades de la pregunta, taula de resultats i execució aïllada ---
+import ctypes, html, json, os, re, shutil, subprocess, sys, tempfile
+
+RESPOSTA = json.loads("""{{ STUDENT_ANSWER | json_encode | e('py') }}""").replace("\r\n", "\n")
+PROVES = json.loads("""{{ TESTCASES | json_encode | e('py') }}""")
+PARAMS = json.loads("""{{ QUESTION.parameters | json_encode | e('py') }}""") or {}
+TOT_O_RES = json.loads("""{{ QUESTION.allornothing | json_encode | e('py') }}""") not in (0, "0", False, None)
+PRECHECK = "{{ IS_PRECHECK }}" == "1"
+if isinstance(PROVES, dict):
+    PROVES = list(PROVES.values())
+if not isinstance(PARAMS, dict):
+    PARAMS = {}
+
+# El programa que corregeix porta les proves ocultes a dins. Abans d'executar res de l'alumne, s'esborra
+# el fitxer (i la còpia compilada que en fa Jobe) i es tanca la porta de /proc perquè no es pugui llegir.
+shutil.rmtree("__pycache__", ignore_errors=True)
+try:
+    os.remove(os.path.abspath(__file__))
+except OSError:
+    pass
+ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 0
+
+
+def acaba(fraccio, **camps):
+    """Torna el resultat a CodeRunner, sempre en JSON, i acaba."""
+    camps["fraction"] = max(0.0, min(1.0, fraccio))
+    print(json.dumps({k: v for k, v in camps.items() if v is not None}))
+    sys.exit(0)
+
+
+def avis(text):
+    return "<p>" + html.escape(text).replace("\n", "<br>") + "</p>"
+
+
+def sense_comentaris(codi, marca):
+    """Treu les línies de comentari, perquè no comptin com a codi."""
+    return "\n".join(x for x in codi.split("\n") if not x.lstrip().startswith(marca))
+
+
+def condicions(codi):
+    """Comprova els paràmetres «requereix» i «prohibeix»: {"expressió regular": "missatge"}."""
+    errors = []
+    for patro, missatge in (PARAMS.get("requereix") or {}).items():
+        if not re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    for patro, missatge in (PARAMS.get("prohibeix") or {}).items():
+        if re.search(patro, codi, re.I | re.M):
+            errors.append(missatge)
+    return errors
+
+
+def neteja(text):
+    """Els espais al final de línia i les línies buides del final no compten."""
+    return "\n".join(x.rstrip() for x in (text or "").replace("\r\n", "\n").rstrip().split("\n"))
+
+
+def executa(ordre, entrada, carpeta, limit, entorn=None):
+    """Executa una ordre a la carpeta donada. Torna (sortida, errors, codi)."""
+    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": carpeta, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TMPDIR": carpeta}
+    env.update(entorn or {})
+    try:
+        p = subprocess.run(ordre, input=(entrada or "").encode(), cwd=carpeta, env=env, timeout=limit,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        return p.stdout.decode("utf-8", "replace")[:20000], p.stderr.decode("utf-8", "replace")[:4000], p.returncode
+    except subprocess.TimeoutExpired:
+        return "", f"Temps esgotat: ha passat de {limit} segons.", 124
+
+
+def amagada(prova, be):
+    mostra = prova.get("display", "SHOW")
+    return mostra == "HIDE" or (mostra == "HIDE_IF_FAIL" and not be) or (mostra == "HIDE_IF_SUCCEED" and be)
+
+
+def corregeix(fa_prova):
+    """Passa totes les proves amb fa_prova(prova) -> (sortida, errors) i fa la taula."""
+    files, total, punts, ocultes = [["iscorrect", "Prova", "Entrada", "Esperat", "Obtingut", "ishidden"]], 0.0, 0.0, 0
+    tapa = False
+    for prova in PROVES:
+        sortida, errors = fa_prova(prova)
+        be = neteja(sortida) == neteja(prova.get("expected"))
+        obtingut = neteja(sortida)
+        if not be and errors.strip():
+            obtingut = (obtingut + "\n\n[errors]\n" + errors.strip()).strip()
+        oculta = amagada(prova, be) or tapa
+        if not be and str(prova.get("hiderestiffail", "0")) == "1":
+            tapa = True
+        pes = float(prova.get("mark") or 1)
+        total += pes
+        punts += pes if be else 0
+        ocultes += 1 if oculta and not be else 0
+        files.append([1 if be else 0, prova.get("testcode") or "", prova.get("stdin") or "", neteja(prova.get("expected")),
+                      obtingut, 1 if oculta else 0])
+    if not any(f[2] for f in files[1:]):      # sense entrada, sobra la columna
+        files = [f[:2] + f[3:] for f in files]
+    fraccio = punts / total if total else 0
+    if TOT_O_RES and fraccio < 1:
+        fraccio = 0.0
+    peu = avis("Falla alguna prova oculta: pensa en els casos que l'enunciat no posa d'exemple.") if ocultes else None
+    acaba(fraccio, testresults=files, epiloguehtml=peu, showdifferences=None)
+# --- Final de la part comuna ---
+
+
+PWSH = shutil.which("pwsh", path="/usr/local/bin:/usr/bin:/bin")
+if not PWSH:
+    acaba(0, prologuehtml=avis("Aquest servidor no té PowerShell (pwsh). Avisa el docent."))
+ENTORN = {"POWERSHELL_TELEMETRY_OPTOUT": "1", "POWERSHELL_UPDATECHECK": "Off", "NO_COLOR": "1", "DOTNET_gcServer": "0",
+          "DOTNET_EnableDiagnostics": "0", "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
+OPCIONS = [PWSH, "-NoLogo", "-NoProfile", "-NonInteractive"]
+
+
+def pwsh(codi, entrada, carpeta, limit):
+    codi = "$PSStyle.OutputRendering = 'PlainText'\n$ProgressPreference = 'SilentlyContinue'\n" + codi
+    with open(os.path.join(carpeta, "prova.ps1"), "w") as f:
+        f.write(codi)
+    return executa(OPCIONS + ["-File", "prova.ps1"], entrada, carpeta, limit, ENTORN)
+
+
+carpeta = tempfile.mkdtemp(dir=os.getcwd())
+with open(os.path.join(carpeta, "resposta.ps1"), "w") as f:
+    f.write(RESPOSTA + "\n")
+sortida, errors, codi = pwsh("""$e = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path ./resposta.ps1), [ref]$null, [ref]$e)
+$e | ForEach-Object { "Línia $($_.Extent.StartLineNumber): $($_.Message)" }
+""", "", carpeta, 20)
+shutil.rmtree(carpeta, ignore_errors=True)
+if codi or errors.strip():
+    acaba(0, prologuehtml=avis("PowerShell no s'ha pogut engegar al servidor. Avisa el docent.\n" + errors))
+if sortida.strip():
+    acaba(0, prologuehtml=avis("Hi ha un error de sintaxi. No s'ha executat cap prova:\n" + sortida))
+
+falten = condicions(sense_comentaris(RESPOSTA, "#"))
+if falten:
+    acaba(0, prologuehtml=avis("\n".join(falten)))
+if PRECHECK and not any(p.get("testcode") or p.get("expected") for p in PROVES):
+    acaba(1, prologuehtml=avis("La sintaxi és correcta."))
+
+
+def fa_prova(prova):
+    carpeta = tempfile.mkdtemp(dir=os.getcwd())
+    if (prova.get("extra") or "").strip():
+        _, errors, codi = pwsh("$ErrorActionPreference = 'Stop'\n" + prova["extra"], "", carpeta, 20)
+        if codi:
+            return "", "La preparació de la prova ha fallat. Avisa el docent.\n" + errors
+    with open(os.path.join(carpeta, "resposta.ps1"), "w") as f:
+        f.write(RESPOSTA + "\n")
+    sortida, errors, _ = pwsh(prova.get("testcode") or "./resposta.ps1", prova.get("stdin"), carpeta, int(PARAMS.get("temps", 20)))
+    shutil.rmtree(carpeta, ignore_errors=True)
+    return sortida, errors
+
+
+corregeix(fa_prova)
+]]></template>
+    <iscombinatortemplate>1</iscombinatortemplate>
+    <allowmultiplestdins>1</allowmultiplestdins>
+    <answer></answer>
+    <validateonsave>0</validateonsave>
+    <testsplitterre><![CDATA[|#<ab@17943918#@>#\n|ms]]></testsplitterre>
+    <language>python3</language>
+    <acelang>powershell</acelang>
+    <sandbox></sandbox>
+    <grader>TemplateGrader</grader>
+    <cputimelimitsecs>120</cputimelimitsecs>
+    <memlimitmb>0</memlimitmb>
+    <sandboxparams>{"numprocs": 200, "disklimit": 100}</sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald></templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin>ace</uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>0</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+    </testcases>
+  </question>
+</quiz>
