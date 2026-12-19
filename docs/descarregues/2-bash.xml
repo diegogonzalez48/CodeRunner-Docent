@@ -18,7 +18,7 @@
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload><![CDATA[#!/usr/bin/env bash
 ]]></answerpreload>
@@ -93,7 +93,7 @@ echo "Hola, $1!"]]></answer>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -266,7 +266,7 @@ Aquí es demana un bucle <code>while read</code>.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -352,7 +352,7 @@ Si no n'hi ha cap, l'script no ha de donar cap error ni crear res.</p>]]></text>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -443,7 +443,7 @@ No ha d'escriure res.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -542,7 +542,7 @@ alfabètic d'IP.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -689,7 +689,7 @@ web/pujades/a]]></text></expected>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>10</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>

@@ -462,11 +462,11 @@ for i, (nom, esquema) in enumerate(BASES):
     nota, motiu = compara(bo, seu)
     notes.append(nota)
     if visible:
-        files.append([1 if nota == 1 else 0, "D'exemple", taula(bo), taula(seu), motiu])
+        files.append([1 if nota == 1 else 0, "D'exemple", taula(bo), taula(seu), html.escape(motiu)])
     else:
         files.append([1 if nota == 1 else 0, "Oculta", "<em>No es mostra</em>", "<em>No es mostra</em>",
                       "Correcte" if nota == 1 else "Amb unes altres dades la consulta no dona el resultat correcte."])
-acaba(min(notes), testresults=files, columnformats=["%s", "%h", "%h", "%s"])
+acaba(min(notes), testresults=files, columnformats=["%s", "%h", "%h", "%h"])
 ]]></template>
     <iscombinatortemplate>1</iscombinatortemplate>
     <allowmultiplestdins>1</allowmultiplestdins>

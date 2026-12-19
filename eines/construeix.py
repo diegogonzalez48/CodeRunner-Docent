@@ -128,7 +128,7 @@ def fes_banc(cami, arrel, llavor):
             "coderunnertype": tipus, "prototypetype": 0, "allornothing": int(not p.get("parcial")),
             "penaltyregime": p.get("penalitzacio", banc.get("penalitzacio", "0, 10, 20, ...")),
             "precheck": PRECHECK[p.get("precheck", banc.get("precheck", "cap"))], "hidecheck": 0, "showsource": 0,
-            "answerboxlines": p.get("files_resposta", 14), "answerboxcolumns": 100, "answerpreload": p.get("inici", ""),
+            "answerboxlines": p.get("files_resposta", banc.get("files_resposta", 12)), "answerboxcolumns": 100, "answerpreload": p.get("inici", ""),
             "globalextra": p.get("codi_forats", ""), "useace": "", "resultcolumns": "", "template": p.get("plantilla", ""),
             "iscombinatortemplate": 0 if p.get("plantilla") else "", "allowmultiplestdins": "", "answer": p["solucio"].rstrip("\n"),
             "validateonsave": 1, "testsplitterre": "", "language": "", "acelang": "", "sandbox": "", "grader": "",

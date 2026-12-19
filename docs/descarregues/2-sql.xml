@@ -18,7 +18,7 @@
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -79,7 +79,7 @@
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -140,7 +140,7 @@
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -202,7 +202,7 @@ La segona columna s'ha de dir <code>total</code>.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -265,7 +265,7 @@ GROUP BY d.id, d.nom;]]></answer>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -327,7 +327,7 @@ GROUP BY e.id, e.nom HAVING count(*) >= 2;]]></answer>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -389,7 +389,7 @@ GROUP BY e.id, e.nom HAVING count(*) >= 2;]]></answer>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -450,7 +450,7 @@ GROUP BY e.id, e.nom HAVING count(*) >= 2;]]></answer>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -512,7 +512,7 @@ empleats. El sou no hi ha de ser.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -576,7 +576,7 @@ ha empat, per IP.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>7</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>

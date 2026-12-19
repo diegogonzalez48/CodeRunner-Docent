@@ -1,0 +1,35 @@
+name: Captures del web
+
+on:
+  push:
+    branches: [proves]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  captures:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    permissions:
+      contents: write # desar les captures a la branca «captures»
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        moodle: ["4.5", "5.3"]
+    env:
+      JOBE_COMMIT: 2d9dfa829b4b74f2bdf96fbb45b28c8700fc2914
+      CODERUNNER_COMMIT: 6040b40c4c7efd68980f4ea995fd14179ed85d53
+      QBEHAVIOUR_COMMIT: c7d4df35ff3c12731a81458f64a74667d367cf69
+      CAPTURES: /tmp/captures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pip install --break-system-packages --require-hashes --no-deps -r requirements.txt
+      - run: pip install --break-system-packages playwright && python3 -m playwright install chromium
+      - run: python3 eines/construeix.py
+      - run: proves/laboratori.sh ${{ matrix.moodle }}
+      - run: |
+          V=$(echo ${{ matrix.moodle }} | tr -d .)
+          git config user.name "Diego González"; git config user.email "diegogonzalez48@users.noreply.github.com"
+          git checkout -q --orphan "captures-$V"; git rm -rfq .; cp -r /tmp/captures/* .; git add "$V"; git commit -qm "Captures $V"; git push -qf origin "captures-$V"

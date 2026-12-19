@@ -18,7 +18,7 @@
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -101,7 +101,7 @@
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -191,7 +191,7 @@
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -272,7 +272,7 @@ escrita amb majúscules o minúscules.</p>]]></text></questiontext>
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -349,7 +349,7 @@ Si el text no és cap adreça, retorna <code>False</code>, sense donar cap error
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -446,7 +446,7 @@ def es_interna(ip):
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload><![CDATA[COMUNES = {"password", "123456789012", "contrasenya1", "administrador"}
 
@@ -551,7 +551,7 @@ def problemes(contrasenya):
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload><![CDATA[def ports_oberts(resultats):
     """resultats: llista de parelles (port, estat)"""
@@ -730,7 +730,7 @@ La resta de caràcters no canvien. Només hi haurà minúscules.</p>]]></text></
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -808,7 +808,7 @@ nombre de línies <code>Failed password</code> de cada IP. Cada línia és així
     <precheck>2</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>

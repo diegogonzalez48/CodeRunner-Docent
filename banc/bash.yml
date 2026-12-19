@@ -2,6 +2,7 @@ categoria: Bash
 prefix: BA
 tipus: bash_docent
 precheck: buit
+files_resposta: 10
 preguntes:
   - nom: Saluda
     etiquetes: [arguments, inicial]

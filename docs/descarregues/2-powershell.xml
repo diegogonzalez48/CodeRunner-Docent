@@ -18,7 +18,7 @@
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -90,7 +90,7 @@ validació. La funció torna el text <code>Port N correcte</code>.</p>]]></text>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -174,7 +174,7 @@ ordenats alfabèticament.</p>]]></text></questiontext>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload><![CDATA[function Get-Aturat {
     param([Parameter(ValueFromPipeline)]$Servei)
@@ -255,7 +255,7 @@ cada departament, ordenat pel nom del departament, en el format <code>Departamen
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -327,7 +327,7 @@ Zona: 2]]></text></expected>
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -411,7 +411,7 @@ format <code>IP N</code>. La IP és la paraula que va entre <code>from</code> i 
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -485,7 +485,7 @@ Tant li fa si l'empremta està en majúscules o en minúscules.</p>]]></text></q
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>
@@ -564,7 +564,7 @@ Tant li fa si l'empremta està en majúscules o en minúscules.</p>]]></text></q
     <precheck>1</precheck>
     <hidecheck>0</hidecheck>
     <showsource>0</showsource>
-    <answerboxlines>14</answerboxlines>
+    <answerboxlines>12</answerboxlines>
     <answerboxcolumns>100</answerboxcolumns>
     <answerpreload></answerpreload>
     <globalextra></globalextra>

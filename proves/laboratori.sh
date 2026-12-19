@@ -60,3 +60,12 @@ echo "== Banc de preguntes"
 SENSE=()
 command -v pwsh || SENSE=(--sense=powershell)
 m php /repo/proves/prova_banc.php --moodle=/var/www/html --xml=/repo/docs/descarregues --dolentes=/repo/proves/.dolentes.json "${SENSE[@]}"
+
+echo "== Exàmens: penalitzacions, entregar sense Check i preguntes a l'atzar"
+m php /repo/proves/prova_examen.php --moodle=/var/www/html
+
+if [[ -n ${CAPTURES:-} ]]; then
+    echo "== Captures"
+    DADES=$(m php /repo/proves/prepara_captures.php --moodle=/var/www/html --xml=/repo/docs/descarregues | tail -n 1)
+    python3 proves/captures.py http://localhost:8000 "$DADES" "$CAPTURES/${VERSIO/./}"
+fi

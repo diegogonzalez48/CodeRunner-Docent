@@ -2,6 +2,7 @@ categoria: SQL
 prefix: SQ
 tipus: sql_docent
 precheck: buit
+files_resposta: 7
 preguntes:
   - nom: Sous alts
     etiquetes: [select, inicial]
