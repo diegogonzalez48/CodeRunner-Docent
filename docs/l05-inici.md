@@ -5,7 +5,7 @@
 
 ## Codi inicial
 
-El que escriguis a «Precàrrega del quadre de resposta» surt a la caixa, i l'alumne té un botó per tornar-hi. Serveix per a tres exercicis:
+El que escriguis a «Contingut precarregat del quadre de resposta» surt a la caixa, i l'alumne té un botó per tornar-hi. Serveix per a tres exercicis:
 
 | Exercici | Què hi poses |
 | --- | --- |

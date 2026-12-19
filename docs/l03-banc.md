@@ -28,7 +28,7 @@ A l'[annex A](annexos/cataleg.md) hi ha la llista completa.
 
 ![La pantalla d'importar](assets/captures/importa.png)
 
-Deixa «Obtén la categoria del fitxer» marcat. Les preguntes queden a la categoria `CodeRunner-Docent`, amb una subcategoria per llenguatge:
+Deixa «Agafa la categoria del fitxer» marcat. Les preguntes queden a la categoria `CodeRunner-Docent`, amb una subcategoria per llenguatge:
 
 ![El banc, un cop importat](assets/captures/banc.png)
 

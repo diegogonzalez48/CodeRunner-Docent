@@ -22,7 +22,7 @@ CodeRunner mira si el codi **funciona**. No mira si és clar, si està ben docum
 
 ## Accessibilitat
 
-- Al quadre de codi, <kbd>Ctrl</kbd>+<kbd>M</kbd> activa i desactiva l'editor. Sense editor, queda una caixa de text normal, que va millor amb un lector de pantalla.
+- **Sortir del quadre de codi amb el teclat:** <kbd>Esc</kbd> i després <kbd>Tab</kbd>. <kbd>Ctrl</kbd>+<kbd>M</kbd> canvia si el tabulador sagna o passa al camp següent.
 - El resultat també surt escrit («Correcte», «Incorrecte») i no només amb colors.
 - El temps addicional es posa a les excepcions del qüestionari.
 
