@@ -22,12 +22,12 @@ sudo systemctl restart apache2
 baixa trampgeek/jobe "$JOBE" "$LAB/jobe"
 sudo rm -rf /var/www/html/jobe
 sudo cp -r "$LAB/jobe" /var/www/html/jobe
+sudo setfacl -b -k /home            # els servidors de GitHub hi tenen permisos heretats que un servidor normal no té
 (cd /var/www/html/jobe && sudo ./install)
 sudo systemctl restart apache2
 systemctl show apache2 -p ProtectHome -p MemoryDenyWriteExecute -p ReadWritePaths
 pwsh --version || true
-namei -l /home/jobe/runs; sudo getfacl -p /home/jobe /home/jobe/runs; mount | grep home || true
-sudo nsenter -t "$(systemctl show -P MainPID apache2)" -m sudo -u www-data sh -c 'touch /home/jobe/runs/x; ls -ld /home/jobe/runs; grep home /proc/self/mountinfo' || true
+apt-cache madison powershell | head -n 12 || true
 sudo sh -c 'cd /var/www/html/jobe && python3 testsubmit.py python3 c 2>&1 | grep passed'
 
 echo "== Moodle $ETIQUETA"

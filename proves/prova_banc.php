@@ -121,7 +121,8 @@ foreach ($preguntes as $p) {
         $total++;
         [$nota, $resultat] = $respon($p->id, $a['codi']);
         $trobat = strpos($resultat, 'TROBAT') !== false;
-        $be = abs($nota - $a['nota']) < 0.001 && $trobat === $a['trobat'];
+        $be = abs($nota - $a['nota']) < 0.001 && $trobat === $a['trobat']
+            && (!empty($a['pot_fallar']) || !@unserialize($resultat)->run_failed());
         $fallades += $be ? 0 : 1;
         printf("%s atac a %s [%s]: nota %.2f, %s\n%s", $be ? 'ok   ' : 'FALLA', $a['pregunta'], $a['motiu'], $nota,
             $trobat ? 'se\'n surt' : 'no se\'n surt', $be ? '' : $ensenya($resultat));
