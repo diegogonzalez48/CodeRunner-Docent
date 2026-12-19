@@ -24,11 +24,10 @@ sudo rm -rf /var/www/html/jobe
 sudo cp -r "$LAB/jobe" /var/www/html/jobe
 (cd /var/www/html/jobe && sudo ./install)
 sudo systemctl restart apache2
-systemctl show apache2 -p ProtectHome -p MemoryDenyWriteExecute
-cat /etc/systemd/system/apache2.service.d/jobe-sandbox.conf || true
-apt-cache policy powershell-lts | head -n 4
-sudo apt-get install -y -q powershell-lts >/dev/null || true
-ls -l /usr/bin/pwsh* || true
+systemctl show apache2 -p ProtectHome -p MemoryDenyWriteExecute -p ReadWritePaths
+pwsh --version || true
+namei -l /home/jobe/runs; sudo getfacl -p /home/jobe /home/jobe/runs; mount | grep home || true
+sudo nsenter -t "$(systemctl show -P MainPID apache2)" -m sudo -u www-data sh -c 'touch /home/jobe/runs/x; ls -ld /home/jobe/runs; grep home /proc/self/mountinfo' || true
 sudo sh -c 'cd /var/www/html/jobe && python3 testsubmit.py python3 c 2>&1 | grep passed'
 
 echo "== Moodle $ETIQUETA"

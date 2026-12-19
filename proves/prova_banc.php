@@ -23,6 +23,7 @@ if (class_exists('\core_question\local\bank\question_bank_helper')) {     // Moo
     $context = \context_module::instance($banc->id);
 } else {                                                                  // Moodle 4: el banc és del curs.
     $context = \context_course::instance($curs->id);
+    question_make_default_categories([$context]);
 }
 $categoria = question_get_default_category($context->id, true);
 $contextos = class_exists('\core_question\local\bank\question_edit_contexts')
