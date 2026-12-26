@@ -42,7 +42,7 @@ Les preguntes d'examen no són aquí: aquest repositori és públic.
 | Moodle | 4.5 LTS i 5.3 LTS | Octubre de 2027 i octubre de 2029 |
 | CodeRunner, Jobe | 5.10.11 i 2.2.24, fixats a `proves.yml` | — (actualització manual) |
 | PowerShell | 7.6 LTS | 14/11/2028 |
-| Zensical | 0.1.5 (beta, MIT) | — |
+| Zensical | 0.1.8 (beta, MIT) | — |
 
 - `proves.yml`: a cada canvi i l'1 de cada mes. `auditoria.yml`: `pip-audit`, ShellCheck i enllaços. `captures.yml`: a mà. Dependabot, cada dilluns.
 
